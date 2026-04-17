@@ -148,7 +148,7 @@ class HistoneArray {
 
 	}
 
-	concat() {
+	concat(...args: HistoneArray[]) {
 
 		var arg, isMap = false,
 			keys = [], values = [],
