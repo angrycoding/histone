@@ -1,0 +1,10 @@
+{
+	"compilerOptions": {
+		"types": [
+			"node"
+		],
+		"resolveJsonModule": true,
+		"module": "preserve",
+		"moduleResolution": "Bundler"
+	}
+}
