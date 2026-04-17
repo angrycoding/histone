@@ -32,7 +32,7 @@ export default [
 	(Histone, ret) => ret(Histone.toJSON([]) === '[]'),
 	(Histone, ret) => ret(Histone.toJSON([1, 2, 3]) === '[1,2,3]'),
 	(Histone, ret) => ret(Histone.toJSON({}) === '[]'),
-	(Histone, ret) => ret(Histone.toJSON({x: 1, y: 2, z: 3}) === '{"x":1,"y":2,"z":3}'),
+	(Histone, ret) => ret(Histone.toJSON({ x: 1, y: 2, z: 3 }) === '{"x":1,"y":2,"z":3}'),
 	(Histone, ret) => ret(Histone.toJSON(new Date(1985, 6, 25, 0, 0, 0)) === '{"day":25,"month":7,"year":1985,"hour":0,"minute":0,"second":0}'),
 	(Histone, ret) => ret(Histone.toJSON(1, 2, 3) === '1'),
 
@@ -42,78 +42,76 @@ export default [
 	},
 
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toJSON', function(self) {
+		Histone.register(Histone.String.prototype, 'toJSON', function (self) {
 			ret(self === 'string');
 		});
 		Histone.toJSON('string');
 	},
 
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toJSON', function(self, args) {
+		Histone.register(Histone.String.prototype, 'toJSON', function (self, args) {
 			ret(args instanceof Array && args.length === 0);
 		});
 		Histone.toJSON('string', 1, 2, 3);
 	},
 
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toJSON', function(self, args, scope, cb) {
+		Histone.register(Histone.String.prototype, 'toJSON', function (self, args, scope, cb) {
 			ret(cb === undefined);
 		});
 		Histone.toJSON('string', 1, 2, 3);
 	},
 
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toJSON', function() {
+		Histone.register(Histone.String.prototype, 'toJSON', function () {
 			return 'MY_JSON';
 		});
 		ret(Histone.toJSON('string') === 'MY_JSON');
 	},
 
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toJSON', function() { ret(true); });
+		Histone.register(Histone.String.prototype, 'toJSON', function () { ret(true); });
 		Histone.toJSON('string');
 	},
 
 	(Histone, ret) => {
-		var Class = function(){};
+		var Class = function () { };
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
 		ret(Histone.toJSON(new Class) === 'null');
 	},
 
 	(Histone, ret) => {
-		var Class = function(){};
+		var Class = function () { };
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
-		Histone.register(Histone.Base.prototype, 'toJSON', function() { ret(true); });
+		Histone.register(Histone.Base.prototype, 'toJSON', function () { ret(true); });
 		Histone.toJSON(new Class);
 	},
 
 	(Histone, ret) => {
-		var Class = function(){};
+		var Class = function () { };
 		Histone.register(Class.prototype, 'toJSON', 'testValue');
 		ret(Histone.toJSON(new Class) === 'testValue');
 	},
 
 	(Histone, ret) => {
-		var Class = function(){};
+		var Class = function () { };
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
 		Histone.register(Histone.Base.prototype, 'toJSON', 'MY_JSON');
 		ret(Histone.toJSON(new Class) === 'MY_JSON');
 	},
 
 	(Histone, ret) => {
-		var Class = function() { Histone.Array.apply(this); };
-		Class.prototype = Object.create(Histone.Array.prototype);
+		class Class extends Histone.Array { }
 		Class.prototype.constructor = Class;
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
 		ret(Histone.toJSON(new Class) === '[]');
 	},
 
 	(Histone, ret) => {
-		var Class = function() { Histone.Array.apply(this); };
-		Class.prototype = Object.create(Histone.Array.prototype);
+		class Class extends Histone.Array { }
 		Class.prototype.constructor = Class;
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
-		Histone.register(Histone.Array.prototype, 'toJSON', function() { ret(true); });
+		Histone.register(Histone.Array.prototype, 'toJSON', function () { ret(true); });
 		Histone.toJSON(new Class);
 	}
 

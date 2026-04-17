@@ -1,16 +1,15 @@
 import ru from '../i18n/ru';
 import en from '../i18n/en';
 
-var RTTI_R = function () { };
-var RTTI_R_JS = function () { };
-var RTTI_R_HISTONE = function () { };
-var RTTI_R_STRING = function () { };
+
+class RTTI_R { }
+class RTTI_R_JS extends RTTI_R { }
+class RTTI_R_HISTONE extends RTTI_R { };
+class RTTI_R_STRING extends RTTI_R { }
+
 var I18N = { WEEK_DAYS: 1, MONTH_NAMES: 2, DATE_FORMAT: 3 };
 
 
-RTTI_R_JS.prototype = Object.create(RTTI_R.prototype);
-RTTI_R_HISTONE.prototype = Object.create(RTTI_R.prototype);
-RTTI_R_STRING.prototype = Object.create(RTTI_R.prototype);
 
 export default {
 
@@ -70,9 +69,9 @@ export default {
 	AST_TREE: 41,
 	AST_OBJECT: 42,
 
-	RTTI_M_GET: 0,
-	RTTI_M_CALL: 1,
-	RTTI_M_TOJS: 2,
+	RTTI_M_GET: '$__RTTI_M_GET__',
+	RTTI_M_CALL: '$__RTTI_M_CALL__',
+	RTTI_M_TOJS: '$__RTTI_M_TOJS__',
 
 	RTTI_V_CLEAN: 0,
 	RTTI_V_DIRTY: 1,
@@ -82,6 +81,7 @@ export default {
 	RTTI_R_JS: new RTTI_R_JS,
 	RTTI_R_HISTONE: new RTTI_R_HISTONE,
 	RTTI_R_STRING: new RTTI_R_STRING,
+
 	RTTI_R_SELF: new (function () { }),
 	PROCESSOR: class { }
 

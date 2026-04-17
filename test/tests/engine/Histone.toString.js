@@ -33,8 +33,8 @@ export default [
 	(Histone, ret) => ret(Histone.toString([false]) === 'false'),
 	(Histone, ret) => ret(Histone.toString([1, 2, 3]) === '1 2 3'),
 	(Histone, ret) => ret(Histone.toString({}) === ''),
-	(Histone, ret) => ret(Histone.toString({false: false}) === 'false'),
-	(Histone, ret) => ret(Histone.toString({x: 1, y: 2, z: 3}) === '1 2 3'),
+	(Histone, ret) => ret(Histone.toString({ false: false }) === 'false'),
+	(Histone, ret) => ret(Histone.toString({ x: 1, y: 2, z: 3 }) === '1 2 3'),
 	(Histone, ret) => ret(Histone.toString(new Date) !== ''),
 	(Histone, ret) => ret(Histone.toString(0, 1, 2) === '0'),
 	(Histone, ret) => ret(Histone.toString(1, 2, 3) === '1'),
@@ -43,68 +43,66 @@ export default [
 		ret(Histone.toString(true) === 10);
 	},
 	(Histone, ret) => {
-		Histone.register(Histone.Boolean.prototype, 'toString', function(self) {
+		Histone.register(Histone.Boolean.prototype, 'toString', function (self) {
 			ret(self === false);
 		});
 		Histone.toString(false);
 	},
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toString', function(self, args) {
+		Histone.register(Histone.String.prototype, 'toString', function (self, args) {
 			ret(args instanceof Array && args.length === 0);
 		});
 		Histone.toString('string', 1, 2, 3);
 	},
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toString', function(self, args, scope, cb) {
+		Histone.register(Histone.String.prototype, 'toString', function (self, args, scope, cb) {
 			ret(cb === undefined);
 		});
 		Histone.toString('string', 1, 2, 3);
 	},
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toString', function() {
+		Histone.register(Histone.String.prototype, 'toString', function () {
 			return 'MY_STRING';
 		});
 		ret(Histone.toString('string') === 'MY_STRING');
 	},
 	(Histone, ret) => {
-		Histone.register(Histone.String.prototype, 'toString', function() { ret(true); });
+		Histone.register(Histone.String.prototype, 'toString', function () { ret(true); });
 		Histone.toString('string');
 	},
 	(Histone, ret) => {
-		var Class = function(){};
+		var Class = function () { };
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
 		ret(Histone.toString(new Class) === '');
 	},
 	(Histone, ret) => {
-		var Class = function(){};
+		var Class = function () { };
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
-		Histone.register(Histone.Base.prototype, 'toString', function() { ret(true); });
+		Histone.register(Histone.Base.prototype, 'toString', function () { ret(true); });
 		Histone.toString(new Class);
 	},
 	(Histone, ret) => {
-		var Class = function(){};
+		var Class = function () { };
 		Histone.register(Class.prototype, 'toString', 'testValue');
 		ret(Histone.toString(new Class) === 'testValue');
 	},
 	(Histone, ret) => {
-		var Class = function(){};
+		var Class = function () { };
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
 		Histone.register(Histone.Base.prototype, 'toString', 'MY_STRING');
 		ret(Histone.toString(new Class) === 'MY_STRING');
 	},
 	(Histone, ret) => {
-		var Class = function() { Histone.Array.apply(this); this.set('foo', 'bar'); };
-		Class.prototype = Object.create(Histone.Array.prototype);
+		class Class extends Histone.Array { constructor() { super(); this.set('foo', 'bar'); } }
 		Class.prototype.constructor = Class;
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
 		ret(Histone.toString(new Class) === 'foo');
 	},
 	(Histone, ret) => {
-		var Class = function() { Histone.Array.apply(this); };
-		Class.prototype = Object.create(Histone.Array.prototype);
+		class Class extends Histone.Array { constructor() { super(); this.set('foo', 'bar'); } }
 		Class.prototype.constructor = Class;
 		Histone.register(Class.prototype, 'testMethod', 'testValue');
-		Histone.register(Histone.Array.prototype, 'toString', function() { ret(true); });
+		Histone.register(Histone.Array.prototype, 'toString', function () { ret(true); });
 		Histone.toString(new Class);
 	}
 
