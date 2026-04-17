@@ -12,7 +12,7 @@ function isNumber(value) {
 }
 
 
-var isInteger = ('isInteger' in Number ? Number.isInteger : function(value) {
+var isInteger = ('isInteger' in Number ? Number.isInteger : function (value) {
 	return isNumber(value) && !(value % 1);
 });
 
@@ -39,7 +39,7 @@ function forAsync(iterator, begin, end, step) {
 	var calls = 0,
 		idle = true,
 
-		it = function() {
+		it = function () {
 			calls += 1;
 			if (idle) {
 				idle = false;
@@ -71,7 +71,7 @@ function isString(value) {
 }
 
 
-var isArray = ('isArray' in Array ? Array.isArray : function(value) {
+var isArray = ('isArray' in Array ? Array.isArray : function (value) {
 	return (value instanceof Array);
 });
 
@@ -222,15 +222,15 @@ function escapeRegExp(string) {
 function htmlentities(string) {
 	if (!isString(string)) return;
 	return string.replace(/&/g, "&amp;")
-	.replace(/</g, "&lt;")
-	.replace(/>/g, "&gt;")
-	.replace(/"/g, "&quot;")
-	.replace(/'/g, "&#039;");
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#039;");
 }
 
 function isLeapYear(year) {
-    // високосный: кратен 4, но не 100, кроме кратных 400
-    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+	// високосный: кратен 4, но не 100, кроме кратных 400
+	return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
 }
 
 function getDaysInMonth(year, month) {
@@ -240,7 +240,7 @@ function getDaysInMonth(year, month) {
 }
 
 function dateOffset(date, offset) {
-	if (isString(offset)) offset.replace(/((?:[+-]\d+)|\^|\$)([YMWDhms])/g, function($0, opValue, period) {
+	if (isString(offset)) offset.replace(/((?:[+-]\d+)|\^|\$)([YMWDhms])/g, function ($0, opValue, period) {
 
 		if (opValue[0] === '+' || opValue[0] === '-') {
 

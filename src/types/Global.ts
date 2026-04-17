@@ -11,7 +11,7 @@ const
 	GlobalPrototype = RTTI.$Global.prototype;
 
 function getUniqueId() {
-	return ('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').replace(/[xy]/g, function(c) {
+	return ('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').replace(/[xy]/g, function (c) {
 		var r = Math.random() * 16 | 0, v = (c === 'x' ? r : r & 0x3 | 0x8);
 		return v.toString(16);
 	});
@@ -25,20 +25,20 @@ function getRand(min, max) {
 	return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-RTTI.$register(GlobalPrototype, 'message', function(self, args) {
+RTTI.$register(GlobalPrototype, 'message', function (self, args) {
 	console.info.apply(console, args);
 	return '';
 });
 
 
-RTTI.$register(GlobalPrototype, 'getBaseURI', function(self, args, scope) {
+RTTI.$register(GlobalPrototype, 'getBaseURI', function (self, args, scope) {
 	if (scope instanceof Processor) return scope.baseURI;
 });
 
-RTTI.$register(GlobalPrototype, 'resolveURI', function(self, args, scope) {
+RTTI.$register(GlobalPrototype, 'resolveURI', function (self, args, scope) {
 	var relURI = args[0], baseURI = (
 		args.length > 1 ? args[1] :
-		scope instanceof Processor && scope.baseURI
+			scope instanceof Processor && scope.baseURI
 	);
 	if (Utils.$isString(relURI) && Utils.$isString(baseURI) &&
 		Utils.$isString(relURI = Utils.$resolveURI(relURI, baseURI))) {
@@ -46,14 +46,14 @@ RTTI.$register(GlobalPrototype, 'resolveURI', function(self, args, scope) {
 	}
 });
 
-RTTI.$register(GlobalPrototype, 'getDaysInMonth', function(self, args) {
+RTTI.$register(GlobalPrototype, 'getDaysInMonth', function (self, args) {
 	var year = RTTI.$toInt(args[0]), month = RTTI.$toInt(args[1], 1, 12);
 	if (year !== undefined && month !== undefined) {
 		return Utils.$getDaysInMonth(year, month);
 	}
 });
 
-RTTI.$register(GlobalPrototype, 'getDayOfWeek', function(self, args) {
+RTTI.$register(GlobalPrototype, 'getDayOfWeek', function (self, args) {
 	var year = RTTI.$toInt(args[0]),
 		month = RTTI.$toInt(args[1], 1, 12),
 		day = RTTI.$toInt(args[2], 1, 31);
@@ -68,22 +68,22 @@ RTTI.$register(GlobalPrototype, 'getDayOfWeek', function(self, args) {
 });
 
 if (Constants.LANGUAGE) {
-	RTTI.$register(GlobalPrototype, 'getWeekDayNameShort', function(self, args) {
+	RTTI.$register(GlobalPrototype, 'getWeekDayNameShort', function (self, args) {
 		var day = RTTI.$toInt(args[0], 1, 7);
 		return day && i18n(Constants.WEEK_DAYS, day - 1, 0);
 	}, Constants.RTTI_V_DIRTY);
 
-	RTTI.$register(GlobalPrototype, 'getWeekDayNameLong', function(self, args) {
+	RTTI.$register(GlobalPrototype, 'getWeekDayNameLong', function (self, args) {
 		var day = RTTI.$toInt(args[0], 1, 7);
 		return day && i18n(Constants.WEEK_DAYS, day - 1, 1);
 	}, Constants.RTTI_V_DIRTY);
 
-	RTTI.$register(GlobalPrototype, 'getMonthNameShort', function(self, args) {
+	RTTI.$register(GlobalPrototype, 'getMonthNameShort', function (self, args) {
 		var month = RTTI.$toInt(args[0], 1, 12);
 		return month && i18n(Constants.MONTH_NAMES, month - 1, 0);
 	}, Constants.RTTI_V_DIRTY);
 
-	RTTI.$register(GlobalPrototype, 'getMonthNameLong', function(self, args) {
+	RTTI.$register(GlobalPrototype, 'getMonthNameLong', function (self, args) {
 		var month = RTTI.$toInt(args[0], 1, 12), form = RTTI.$toBoolean(args[1]);
 		return month && i18n(Constants.MONTH_NAMES, month - 1, form ? 2 : 1);
 	}, Constants.RTTI_V_DIRTY);
@@ -96,7 +96,7 @@ else {
 	RTTI.$register(GlobalPrototype, 'getMonthNameLong', undefined);
 }
 
-RTTI.$register(GlobalPrototype, 'getMin', function(self, args) {
+RTTI.$register(GlobalPrototype, 'getMin', function (self, args) {
 	var oValue, minValue = Infinity;
 	while (args.length) {
 		if ((oValue = args.shift()) instanceof HistoneArray) {
@@ -109,7 +109,7 @@ RTTI.$register(GlobalPrototype, 'getMin', function(self, args) {
 	return (minValue === Infinity ? undefined : minValue);
 });
 
-RTTI.$register(GlobalPrototype, 'getMax', function(self, args) {
+RTTI.$register(GlobalPrototype, 'getMax', function (self, args) {
 	var oValue, maxValue = -Infinity;
 	while (args.length) {
 		if ((oValue = args.shift()) instanceof HistoneArray) {
@@ -122,7 +122,7 @@ RTTI.$register(GlobalPrototype, 'getMax', function(self, args) {
 	return (maxValue === -Infinity ? undefined : maxValue);
 });
 
-RTTI.$register(GlobalPrototype, 'range', function(self, args) {
+RTTI.$register(GlobalPrototype, 'range', function (self, args) {
 	var to, step = 1, result = [],
 		from = RTTI.$toInt(args[0]);
 	if (from !== undefined) {
@@ -152,7 +152,7 @@ RTTI.$register(GlobalPrototype, 'getSafeUniqueId', getUniqueId);
 RTTI.$register(GlobalPrototype, 'loadText', (self, args, scope, ret) => Network.$loadText(args[0], ret, args[1], scope));
 RTTI.$register(GlobalPrototype, 'loadJSON', (self, args, scope, ret) => Network.$loadJSON(args[0], ret, args[1], scope));
 RTTI.$register(GlobalPrototype, 'require', (self, args, scope, ret) => Network.$require(args[0], ret, args[1], scope));
-RTTI.$register(GlobalPrototype, 'wait', function(self, args, scope, ret) {
+RTTI.$register(GlobalPrototype, 'wait', function (self, args, scope, ret) {
 
 	var delay = args.shift(), callback = args.shift();
 
@@ -162,11 +162,11 @@ RTTI.$register(GlobalPrototype, 'wait', function(self, args, scope, ret) {
 
 	if (delay instanceof HistoneMacro) {
 		var resultState = Constants.RTTI_V_CLEAN;
-		Utils.$for(function(iterator) {
-			delay.call([], scope, function(value, state) {
+		Utils.$for(function (iterator) {
+			delay.call([], scope, function (value, state) {
 				resultState |= state;
 				if (!RTTI.$toBoolean(value)) iterator();
-				else callback.call(args, scope, function(value, state) {
+				else callback.call(args, scope, function (value, state) {
 					ret(value, resultState | state);
 				}, {
 					'condition': value,
@@ -183,7 +183,7 @@ RTTI.$register(GlobalPrototype, 'wait', function(self, args, scope, ret) {
 		if (delay === undefined || delay < 0)
 			callback.call(args, scope, ret);
 
-		else setTimeout(function() {
+		else setTimeout(function () {
 			callback.call(args, scope, ret);
 		}, delay);
 

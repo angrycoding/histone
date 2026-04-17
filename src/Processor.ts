@@ -48,9 +48,7 @@ const processLogical = (node: any, scope: Processor, ret: Ret) => {
 			case Constants.AST_NOT: ret(!bResult, resultState); break;
 			case Constants.AST_AND: bResult = !bResult;
 			default: if (bResult) ret(result, resultState);
-			else processNode(node[2], scope, (value, state) => {
-				ret(value, resultState | state);
-			});
+			else processNode(node[2], scope, (value, state) => ret(value, resultState | state));
 		}
 	});
 }
@@ -58,15 +56,13 @@ const processLogical = (node: any, scope: Processor, ret: Ret) => {
 const processTernary = (node: any, scope: Processor, ret: Ret) => {
 	processNode(node[1], scope, (value, resultState) => {
 		if (resultState & Constants.RTTI_V_NORET) return ret(value, resultState);
-		RTTI.$toBoolean(value) ?
-			processNode(node[2], scope, (value, valueState) => {
-				ret(value, resultState | valueState);
-			}) :
-			node.length > 3 ?
-				processNode(node[3], scope, (value, valueState) => {
-					ret(value, resultState | valueState);
-				}) :
-				ret(undefined, resultState);
+		if (RTTI.$toBoolean(value)) {
+			processNode(node[2], scope, (value, valueState) => ret(value, resultState | valueState))
+		} else if (node.length > 3) {
+			processNode(node[3], scope, (value, valueState) => ret(value, resultState | valueState))
+		} else {
+			ret(undefined, resultState);
+		}
 	});
 }
 
@@ -161,8 +157,8 @@ const processComparison = (node: any, scope: Processor, ret: Ret) => {
 const processArithmetical = (node: any, scope: Processor, ret: Ret) => {
 	processNode(node[1], scope, (left, leftState) => {
 		if (leftState & Constants.RTTI_V_NORET) return ret(left, leftState);
-		if ((left = RTTI.$toNumber(left)) === undefined) ret(undefined, leftState);
-		else processNode(node[2], scope, (right, rightState) => {
+		if ((left = RTTI.$toNumber(left)) === undefined) return ret(undefined, leftState);
+		processNode(node[2], scope, (right, rightState) => {
 			leftState |= rightState;
 			if (rightState & Constants.RTTI_V_NORET) return ret(right, leftState);
 			if ((right = RTTI.$toNumber(right)) === undefined) left = undefined;
@@ -244,8 +240,7 @@ const processRef = (node: any, scope: Processor) => {
 const processVarSuppress = (node: any, scope: Processor, ret: Ret) => {
 	processNode(node[1], scope, (value, state) => {
 		if (state & Constants.RTTI_V_NORET) return ret(value, state);
-		if (node[0] === Constants.AST_VAR)
-			scope.putVar(value, node[2], true, state);
+		if (node[0] === Constants.AST_VAR) scope.putVar(value, node[2], true, state);
 		ret('', state);
 	});
 }
@@ -266,12 +261,13 @@ const processMacro = (node: any, scope: Processor, ret: Ret) => {
 	params = new Array(node[3] || 0);
 
 	Utils.$for((iterator, iteration) => {
-		iterator ? processNode(node[iteration + 1], scope, (value, valueState) => {
+		if (!iterator) return ret(new HistoneMacro(params, node[2], scope), resultState);
+		processNode(node[iteration + 1], scope, (value, valueState) => {
 			resultState |= valueState;
 			if (resultState & Constants.RTTI_V_NORET) return ret(value, resultState);
 			params[node[iterator.iteration]] = value;
 			iterator();
-		}) : ret(new HistoneMacro(params, node[2], scope), resultState);
+		});
 	}, 4, node.length - 1, 2);
 }
 
@@ -279,34 +275,44 @@ const processIf = (node: any, scope: Processor, retn: Ret, retf: Ret, start: num
 
 	const last = node.length - 1;
 	let resultState = Constants.RTTI_V_CLEAN;
-	const processBody = (value, state) => retn(value, resultState | state);
-	const processReturn = (value, state) => retf(value, resultState | state);
 
 	Utils.$for((iterator, iteration) => {
-		iterator ? (
-			iteration === last ?
-				processNode(node[iteration], scope.extend(), processBody, processReturn) :
-				processNode(node[iteration + 1], scope, (value, state) => {
-					resultState |= state;
-					if (resultState & Constants.RTTI_V_NORET) return retf(value, resultState);
-					RTTI.$toBoolean(value) ? processNode(
-						node[iterator.iteration],
-						scope.extend(),
-						processBody,
-						processReturn
-					) : iterator();
-				})
-		) : retn('', resultState);
+
+
+		if (!iterator) return retn('', resultState);
+
+		if (iteration === last) {
+			processNode(
+				node[iteration],
+				scope.extend(),
+				(value, state) => retn(value, resultState | state),
+				(value, state) => retf(value, resultState | state)
+			);
+		} else {
+			processNode(node[iteration + 1], scope, (value, state) => {
+				resultState |= state;
+				if (resultState & Constants.RTTI_V_NORET) return retf(value, resultState);
+				if (!RTTI.$toBoolean(value)) return iterator();
+				processNode(
+					node[iterator.iteration],
+					scope.extend(),
+					(value, state) => retn(value, resultState | state),
+					(value, state) => retf(value, resultState | state)
+				);
+			})
+		}
+
+
 	}, start, last, 2);
 }
 
 const processNodeList = (node: any, scope: Processor, retn: Ret, retf: Ret) => {
 
 	let result = '', resultState = Constants.RTTI_V_CLEAN;
-	const processReturn = (value, state) => retf(value, resultState | state);
 
 	Utils.$for((iterator, iteration) => {
-		iterator ? processNode(node[iteration], scope, (value, state) => {
+		if (!iterator) return retn(result, resultState);
+		processNode(node[iteration], scope, (value, state) => {
 
 			resultState |= state;
 
@@ -323,7 +329,7 @@ const processNodeList = (node: any, scope: Processor, retn: Ret, retf: Ret) => {
 				iterator();
 			}
 
-		}, processReturn) : retn(result, resultState);
+		}, (value, state) => retf(value, resultState | state));
 	}, 1, node.length - 1);
 }
 
@@ -339,42 +345,41 @@ const processWhile = (node: any, scope: Processor, retn: Ret, retf: Ret) => {
 
 			if (state & Constants.RTTI_V_NORET) return retf(value, resultState);
 
-			if (RTTI.$toBoolean(value)) {
+			if (!RTTI.$toBoolean(value)) return retn(result, resultState);
 
-				loopScope = scope.extend();
+			loopScope = scope.extend();
 
-				loopScope.putVar({
-					'iteration': iterator.iteration,
-					'condition': value
-				}, 0, false);
+			loopScope.putVar({
+				'iteration': iterator.iteration,
+				'condition': value
+			}, 0, false);
 
-				processNode(loopBody, loopScope, (value, state) => {
+			processNode(loopBody, loopScope, (value, state) => {
 
-					resultState |= state;
+				resultState |= state;
 
-					if (state & Constants.RTTI_V_NORET) return retf(value, resultState);
+				if (state & Constants.RTTI_V_NORET) return retf(value, resultState);
 
-					if (!(value instanceof BreakOrContinue)) {
-						result += value;
-						iterator();
-					}
+				if (!(value instanceof BreakOrContinue)) {
+					result += value;
+					iterator();
+				}
 
-					else if (value.extend(result).level) {
-						value.level--;
-						retn(value, resultState);
-					}
+				else if (value.extend(result).level) {
+					value.level--;
+					retn(value, resultState);
+				}
 
-					else if (value.toContinue) {
-						iterator();
-					}
+				else if (value.toContinue) {
+					iterator();
+				}
 
-					else {
-						retn(value.result, resultState);
-					}
+				else {
+					retn(value.result, resultState);
+				}
 
-				}, retf);
+			}, retf);
 
-			} else retn(result, resultState);
 		}, retf);
 
 	});
