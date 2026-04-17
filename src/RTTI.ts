@@ -166,7 +166,7 @@ function callMember(value, method) {
 
 }
 
-function register(type, methodName, value, state, needJSArgs) {
+function register(type, methodName: string, value, state?, needJSArgs?) {
 	if (!(type instanceof Object)) return false;
 	if (registry.has(type)) type = registry.get(type);
 	else registry.set(type, type = {});

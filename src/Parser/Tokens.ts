@@ -1,4 +1,4 @@
-export default {
+const Tokens = {
 	UNDEFINED: 0,
 	PROP: 1,
 	STATEMENT: 2,
@@ -68,3 +68,5 @@ export default {
 	AST_START: 70,
 	AST_END: 71
 };
+
+export default Tokens;
