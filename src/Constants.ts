@@ -7,14 +7,13 @@ class RTTI_R_JS extends RTTI_R { }
 class RTTI_R_HISTONE extends RTTI_R { };
 class RTTI_R_STRING extends RTTI_R { }
 
-var I18N = { WEEK_DAYS: 1, MONTH_NAMES: 2, DATE_FORMAT: 3 };
+const I18N = { WEEK_DAYS: 1, MONTH_NAMES: 2, DATE_FORMAT: 3 };
 
 
 
-export default {
+const Constants = {
 
 	VERSION: /*{{if true}}*//*{{this.VERSION->toJSON}}*//*{{else}}*/'dev'/*{{/if}}*/,
-	HAS_PARSER: /*{{if true}}*//*{{this.HAS_PARSER->toJSON}}*//*{{else}}*/true/*{{/if}}*/,
 	LANGUAGE: /*{{if true}}*//*{{this.LANGUAGE->toJSON}}*//*{{else}}*/'ru'/*{{/if}}*/,
 	LANGUAGES: /*{{if true}}*//*{{this.LANGUAGES->toJSON}}*//*{{else}}*/{
 		ru: ru(I18N),
@@ -86,3 +85,5 @@ export default {
 	PROCESSOR: class { }
 
 };
+
+export default Constants;

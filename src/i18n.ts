@@ -1,11 +1,11 @@
 import Utils from './Utils';
 import Constants from './Constants';
 
-var
+const
 	languages = Constants.LANGUAGES,
 	language = Constants.LANGUAGE;
 
-function i18n(stringId, stringIndex, stringForm) {
+const i18n = (stringId, stringIndex, stringForm) => {
 	if (Constants.LANGUAGE) {
 		var result = languages[language];
 		if (result && result.hasOwnProperty(stringId)) {
@@ -26,7 +26,7 @@ function i18n(stringId, stringIndex, stringForm) {
 	}
 }
 
-i18n.$setLanguage = function (lang) {
+i18n.$setLanguage = (lang) => {
 	if (Constants.LANGUAGE) {
 		if (Utils.isString(lang) &&
 			languages.hasOwnProperty(lang)) {

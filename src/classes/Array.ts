@@ -107,11 +107,11 @@ class HistoneArray {
 		return this._map.size;
 	}
 
-	has(key) {
+	has(key: any) {
 		return this._map.has(String(key));
 	}
 
-	get(key) {
+	get(key: any) {
 		return this._map.get(String(key));
 	}
 

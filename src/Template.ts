@@ -38,7 +38,7 @@ class Template {
 		if (args[0] instanceof Function) ret = args.shift();
 
 		new Processor(this.baseURI, args[0], args[1])
-			.process(this.templateAST, function (result, state) {
+			.process(this.templateAST, (result, state) => {
 
 				if (type === RTTI_R_JS)
 					result = RTTI.$toJavaScript(result);

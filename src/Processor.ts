@@ -1,11 +1,10 @@
 import RTTI from './RTTI';
 import Utils from './Utils';
 import Constants from './Constants';
+import HistoneMacro from './classes/Macro';
+import HistoneArray from './classes/Array';
+import HistoneDate from './classes/Date';
 
-const
-	HistoneDate = RTTI.$Date,
-	HistoneArray = RTTI.$Array,
-	HistoneMacro = RTTI.$Macro;
 
 class BreakOrContinue {
 	constructor(level, toContinue) {
@@ -522,16 +521,19 @@ const processNode = (node: any, scope: Processor, retn: Ret, retf?: Ret) => {
 		case Constants.AST_CONTINUE:
 			retn(new BreakOrContinue(node[1], node[0] === Constants.AST_CONTINUE), Constants.RTTI_V_CLEAN); break;
 
-		default: if (Constants.HAS_PARSER)
-			throw ('UNKNWON_NODE_TYPE: ' + node[0]);
-		else retn(undefined, Constants.RTTI_V_CLEAN);
-
+		default: throw ('UNKNWON_NODE_TYPE: ' + node[0]);
 	}
 }
 
 class Processor extends Constants.PROCESSOR {
 
-	constructor(baseURI, thisObj, shadowObj) {
+	thisObj: any;
+	shadowObj: any;
+	baseURI: string;
+	variables: { [key: string]: [any, any] };
+	parents: Processor[];
+
+	constructor(baseURI: string, thisObj?: any, shadowObj?: any) {
 		super();
 		this.parents = [];
 		this.variables = {};
@@ -540,23 +542,19 @@ class Processor extends Constants.PROCESSOR {
 		this.thisObj = RTTI.$toHistone(thisObj);
 	}
 
-	putVar(value, index, raw, state?) {
+	putVar(value: any, index: number, raw?: boolean, state?: number) {
 		if (!raw) value = RTTI.$toHistone(value);
 		if (!RTTI.$isValidState(state)) state = Constants.RTTI_V_CLEAN;
 		return this.variables[index] = [value, state];
 	};
 
 	extend() {
-		var scope = new Processor(this.baseURI, this.thisObj, this.shadowObj);
-		scope.parents = [this].concat(this.parents);
+		const scope = new Processor(this.baseURI, this.thisObj, this.shadowObj);
+		scope.parents = [this, ...this.parents];
 		return scope;
 	};
 
-	getBaseURI() {
-		return this.baseURI;
-	};
-
-	process(node: any, ret) {
+	process(node: any, ret: Ret) {
 		processNode(node, this, ret);
 	};
 }

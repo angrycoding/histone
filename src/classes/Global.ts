@@ -9,7 +9,6 @@ class HistoneGlobal extends HistoneArray {
 		// @ts-ignore
 		try { this.set(this === window && 'browser', 'server'); }
 		catch (exception) { this.set('nodejs', 'server'); }
-		this.set(Constants.HAS_PARSER, 'parser');
 	}
 }
 
