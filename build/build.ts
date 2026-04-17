@@ -157,6 +157,7 @@ getLanguages(function (languages, language) {
 				}
 			})).code;
 
+
 			Histone(buildTpl).render(result => {
 				FS.writeFile(cmdTarget, result, function () {
 					process.exit(0);

@@ -11,8 +11,7 @@ import HistoneDate from './classes/Date';
 const
 	RTTI_R = Constants.RTTI_R,
 	RTTI_R_JS = Constants.RTTI_R_JS,
-	RTTI_R_SELF = Constants.RTTI_R_SELF,
-	PROCESSOR = Constants.PROCESSOR;
+	RTTI_R_SELF = Constants.RTTI_R_SELF;
 
 var registry = new Map();
 registry.set(HistoneBase.prototype, {});
@@ -32,9 +31,9 @@ registry.set(HistoneGlobal.prototype, {});
 function getArgumentOrder(argument) {
 	return (
 		argument instanceof RTTI_R ? 1 :
-		argument instanceof PROCESSOR ? 2 :
-		argument instanceof Function ? 3 :
-		4
+			argument instanceof Constants.PROCESSOR ? 2 :
+				argument instanceof Function ? 3 :
+					4
 	);
 }
 
@@ -51,8 +50,8 @@ function getPrototypeOf(value) {
 		case 'boolean': return Boolean.prototype;
 		case 'number': return (
 			!isFinite(value) ?
-			HistoneUndefined.prototype :
-			Number.prototype
+				HistoneUndefined.prototype :
+				Number.prototype
 		);
 		case 'string': return String.prototype;
 		default: return Object.getPrototypeOf(value);
@@ -62,10 +61,10 @@ function getPrototypeOf(value) {
 function getType(value) {
 	return (
 		value === null ?
-		HistoneNull.prototype :
-		typeof value === 'undefined' ?
-		HistoneUndefined.prototype :
-		getPrototypeOf(value)
+			HistoneNull.prototype :
+			typeof value === 'undefined' ?
+				HistoneUndefined.prototype :
+				getPrototypeOf(value)
 	);
 }
 
@@ -81,7 +80,7 @@ function getMember(value, member, bool, type) {
 	if (!registry.has(type))
 		type = HistoneUndefined.prototype;
 
-	for (;;) {
+	for (; ;) {
 		members = registry.get(type);
 		if (members.hasOwnProperty(member))
 			return (bool ? true : members[member]);
@@ -119,8 +118,8 @@ function callRaw(value, method, args, scope, ret) {
 		args = [].concat(args);
 		for (var c = 0; c < args.length; c++) args[c] = (
 			needJSArgs ?
-			callRaw(args[c], Constants.RTTI_M_TOJS) :
-			toHistone(args[c])
+				callRaw(args[c], Constants.RTTI_M_TOJS) :
+				toHistone(args[c])
 		);
 	}
 
@@ -133,7 +132,7 @@ function callRaw(value, method, args, scope, ret) {
 		ret(member(value, args, scope), state);
 	}
 
-	else member(value, args, scope, function(result, rState) {
+	else member(value, args, scope, function (result, rState) {
 		if (!isValidState(rState)) rState = state;
 		ret(result, rState);
 	});
@@ -146,7 +145,7 @@ function callMember(value, method) {
 
 	var args = Array.prototype.slice.call(arguments, 2).sort(aSorter),
 		needJSResult = (args[0] instanceof RTTI_R ? args.shift() === RTTI_R_JS : false),
-		scope = (args[0] instanceof PROCESSOR ? args.shift() : undefined),
+		scope = (args[0] instanceof Constants.PROCESSOR ? args.shift() : undefined),
 		ret = (args[0] instanceof Function ? args.shift() : undefined);
 
 	if (args.length === 1 && !Utils.$isArray(args = args[0])) args = [args];
@@ -159,7 +158,7 @@ function callMember(value, method) {
 		return result;
 	}
 
-	else callRaw(value, method, args, scope, function(result, state) {
+	else callRaw(value, method, args, scope, function (result, state) {
 		if (!needJSResult) result = toHistone(result);
 		else result = callRaw(result, Constants.RTTI_M_TOJS);
 		ret(result, state);
@@ -231,7 +230,7 @@ export default {
 	$toString: (value) => callRaw(value, 'toString'),
 	$hasMember: (value, member) => getMember(value, member, true),
 	$toJavaScript: (value) => callRaw(value, Constants.RTTI_M_TOJS),
-	$toNumber: (value, fallback) => {
+	$toNumber: (value, fallback?) => {
 		value = callRaw(value, 'toNumber');
 		return (Utils.$isNumber(value) ? value : fallback);
 	},
