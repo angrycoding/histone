@@ -1,7 +1,6 @@
 /**
- * Histone.js - Histone template engine.
+ * Histone template engine.
  * version: {{this.version}}
- * template: {{this.template}}
  * language(s): {{this.languages->keys->sort(lang => lang != this.language)->join(' ') || 'no'}}
  * Copyright {{getDate.year}} @angrycoding
  *
@@ -17,3 +16,4 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+{{this.contents}}
