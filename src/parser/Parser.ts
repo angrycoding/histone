@@ -1,9 +1,9 @@
-import Utils from '../Utils.js';
-import Tokens from './Tokens.js';
-import Context from './Context.js';
-import Tokenizer from 'regexp-lexer';
-import Optimizer from './Optimizer.js';
-import Constants from '../Constants.js';
+import Utils from '../Utils';
+import Tokens from './Tokens';
+import Context from './Context';
+import Tokenizer from './Tokenizer';
+import Optimizer from './Optimizer';
+import Constants from '../Constants';
 
 var
 	isDevVersion = (Constants.VERSION === 'dev'),

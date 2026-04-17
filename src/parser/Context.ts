@@ -1,5 +1,5 @@
-import Utils from '../Utils.js';
-import Constants from '../Constants.js';
+import Utils from '../Utils';
+import Constants from '../Constants';
 
 function isPrimitiveVal(value) {
 	return (

@@ -1,4 +1,4 @@
-import RTTI from '../RTTI.js';
+import RTTI from '../RTTI';
 
 const
 	BasePrototype = RTTI.$Base.prototype,

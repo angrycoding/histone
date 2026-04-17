@@ -1,5 +1,5 @@
-import ru from '../i18n/ru.js';
-import en from '../i18n/en.js';
+import ru from '../i18n/ru';
+import en from '../i18n/en';
 
 var RTTI_R = function(){};
 var RTTI_R_JS = function(){};

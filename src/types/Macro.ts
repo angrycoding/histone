@@ -1,5 +1,5 @@
-import RTTI from '../RTTI.js';
-import Constants from '../Constants.js';
+import RTTI from '../RTTI';
+import Constants from '../Constants';
 
 const
 	HistoneArray = RTTI.$Array,

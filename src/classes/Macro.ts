@@ -1,4 +1,4 @@
-import Utils from "../Utils.js";
+import Utils from "../Utils";
 
 function HistoneMacro(params, body, scope) {
 	this.params = params;

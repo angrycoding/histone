@@ -1,8 +1,8 @@
-import RTTI from '../RTTI.js';
-import Utils from '../Utils.js';
-import Parser from '../Parser.js';
-import Processor from '../Processor.js';
-import Constants from '../Constants.js';
+import RTTI from '../RTTI';
+import Utils from '../Utils';
+import Parser from '../Parser';
+import Processor from '../Processor';
+import Constants from '../Constants';
 
 const 
 	HistoneMacro = RTTI.$Macro,

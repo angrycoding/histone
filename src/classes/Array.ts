@@ -1,4 +1,4 @@
-import Utils from "../Utils.js";
+import Utils from "../Utils";
 
 function HistoneArray() {
 	this._nextIntKey = 0;

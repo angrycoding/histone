@@ -3,7 +3,7 @@ import URL from 'url';
 import Colors from 'colors';
 import Path from 'path';
 import Minimist from 'minimist';
-import Constants from '../src/Constants.js';
+import Constants from '../src/Constants';
 
 const __filename = URL.fileURLToPath(import.meta.url);
 const __dirname = Path.dirname(__filename);

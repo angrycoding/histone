@@ -1,6 +1,6 @@
-import RTTI from './RTTI.js';
-import Constants from './Constants.js';
-import Processor from './Processor.js';
+import RTTI from './RTTI';
+import Constants from './Constants';
+import Processor from './Processor';
 
 const
 	RTTI_R = Constants.RTTI_R,

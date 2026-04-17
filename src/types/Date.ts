@@ -1,7 +1,7 @@
-import Constants from '../Constants.js';
-import RTTI from '../RTTI.js';
-import i18n from '../i18n.js';
-import Utils from '../Utils.js';
+import Constants from '../Constants';
+import RTTI from '../RTTI';
+import i18n from '../i18n';
+import Utils from '../Utils';
 
 const
 	HistoneDate = RTTI.$Date,

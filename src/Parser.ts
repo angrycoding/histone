@@ -1,6 +1,6 @@
-import Utils from './Utils.js';
-import Constants from './Constants.js';
-import ParserImpl from './parser/Parser.js';
+import Utils from './Utils';
+import Constants from './Constants';
+import ParserImpl from './parser/Parser';
 
 var
 	AST_UNDEFINED = Constants.AST_UNDEFINED,

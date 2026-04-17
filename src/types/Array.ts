@@ -1,6 +1,6 @@
-import RTTI from '../RTTI.js';
-import Utils from '../Utils.js';
-import Constants from '../Constants.js';
+import RTTI from '../RTTI';
+import Utils from '../Utils';
+import Constants from '../Constants';
 
 const
 	HistoneArray = RTTI.$Array,

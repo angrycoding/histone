@@ -1,9 +1,9 @@
-import i18n from '../i18n.js';
-import RTTI from '../RTTI.js';
-import Utils from '../Utils.js';
-import Network from '../Network.js';
-import Processor from '../Processor.js';
-import Constants from '../Constants.js';
+import i18n from '../i18n';
+import RTTI from '../RTTI';
+import Utils from '../Utils';
+import Network from '../Network';
+import Processor from '../Processor';
+import Constants from '../Constants';
 
 const
 	HistoneArray = RTTI.$Array,

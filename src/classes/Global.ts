@@ -1,5 +1,5 @@
-import HistoneArray from './Array.js';
-import Constants from '../Constants.js';
+import HistoneArray from './Array';
+import Constants from '../Constants';
 
 function HistoneGlobal() {
 	HistoneArray.apply(this, arguments);

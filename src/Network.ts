@@ -1,8 +1,8 @@
-import Utils from './Utils.js';
-import RTTI from './RTTI.js';
-import Parser from './Parser.js';
-import Processor from './Processor.js';
-import Constants from './Constants.js';
+import Utils from './Utils';
+import RTTI from './RTTI';
+import Parser from './Parser';
+import Processor from './Processor';
+import Constants from './Constants';
 
 var
 	RTTI_R = Constants.RTTI_R,

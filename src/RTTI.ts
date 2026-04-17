@@ -1,12 +1,12 @@
-import Utils from './Utils.js';
-import Constants from './Constants.js';
-import HistoneBase from './classes/Base.js';
-import HistoneUndefined from './classes/Undefined.js';
-import HistoneNull from './classes/Null.js';
-import HistoneMacro from './classes/Macro.js';
-import HistoneArray from './classes/Array.js';
-import HistoneGlobal from './classes/Global.js';
-import HistoneDate from './classes/Date.js';
+import Utils from './Utils';
+import Constants from './Constants';
+import HistoneBase from './classes/Base';
+import HistoneUndefined from './classes/Undefined';
+import HistoneNull from './classes/Null';
+import HistoneMacro from './classes/Macro';
+import HistoneArray from './classes/Array';
+import HistoneGlobal from './classes/Global';
+import HistoneDate from './classes/Date';
 
 const
 	RTTI_R = Constants.RTTI_R,

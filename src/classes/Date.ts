@@ -1,5 +1,5 @@
-import Utils from '../Utils.js';
-import HistoneArray from './Array.js';
+import Utils from '../Utils';
+import HistoneArray from './Array';
 
 function HistoneDate(offset) {
 

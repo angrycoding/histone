@@ -1,22 +1,22 @@
-import i18n from './i18n.js';
-import RTTI from './RTTI.js';
-import Utils from './Utils.js';
-import Parser from './Parser.js';
-import Network from './Network.js';
-import Template from './Template.js';
-import Constants from './Constants.js';
+import i18n from './i18n';
+import RTTI from './RTTI';
+import Utils from './Utils';
+import Parser from './Parser';
+import Network from './Network';
+import Template from './Template';
+import Constants from './Constants';
 
-import './types/Base.js';
-import './types/Undefined.js';
-import './types/Null.js';
-import './types/Boolean.js';
-import './types/Number.js';
-import './types/String.js';
-import './types/RegExp.js';
-import './types/Array.js';
-import './types/Macro.js';
-import './types/Date.js';
-import './types/Global.js';
+import './types/Base';
+import './types/Undefined';
+import './types/Null';
+import './types/Boolean';
+import './types/Number';
+import './types/String';
+import './types/RegExp';
+import './types/Array';
+import './types/Macro';
+import './types/Date';
+import './types/Global';
 
 
 function getBaseURI() {
