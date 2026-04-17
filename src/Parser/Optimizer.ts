@@ -7,7 +7,7 @@ function removeOutputNodes(parent) {
 	parent.push(parent.shift());
 	while (length--) {
 		child = parent.shift();
-		switch (Utils.$isArray(child) ? child[0] : null) {
+		switch (Utils.isArray(child) ? child[0] : null) {
 
 			case Constants.AST_IF: {
 				for (c = 1; c < child.length; c += 2)
@@ -42,7 +42,7 @@ function removeOutputNodes(parent) {
 
 function cleanupReturnStatements(parent, pIndex) {
 	var node = parent[pIndex];
-	if (Utils.$isArray(node)) switch (node[0]) {
+	if (Utils.isArray(node)) switch (node[0]) {
 
 		case Constants.AST_BREAK:
 		case Constants.AST_RETURN:
@@ -80,7 +80,7 @@ function removeUnusedVars(node) {
 		var scopeChain = [{}], usedVars = [];
 
 		function getUsedVars(node) {
-			if (Utils.$isArray(node)) switch (node[0]) {
+			if (Utils.isArray(node)) switch (node[0]) {
 
 				case Constants.AST_VAR: {
 					getUsedVars(node[1]);
@@ -170,10 +170,10 @@ function removeUnusedVars(node) {
 	}
 
 	function removeUnusedVars(nodes, usedVars) {
-		if (!Utils.$isArray(nodes)) return false;
+		if (!Utils.isArray(nodes)) return false;
 		var node, repeat = false, length = nodes.length;
 		nodes.push(nodes.shift());
-		while (--length) switch (Utils.$isArray(node = nodes.shift()) ? node[0] : null) {
+		while (--length) switch (Utils.isArray(node = nodes.shift()) ? node[0] : null) {
 
 			case Constants.AST_VAR: {
 				if (usedVars.indexOf(node) !== -1) {
@@ -200,7 +200,7 @@ function compressNodeLists(node) {
 
 	function canMoveUp(node, pFlag) {
 
-		if (Utils.$isArray(node)) switch (node[0]) {
+		if (Utils.isArray(node)) switch (node[0]) {
 
 			case Constants.AST_RETURN: {
 				return !pFlag;
@@ -251,7 +251,7 @@ function compressNodeLists(node) {
 
 	function doCompress(parentNode) {
 
-		if (Utils.$isArray(parentNode)) {
+		if (Utils.isArray(parentNode)) {
 
 			var length = parentNode.length;
 
@@ -272,13 +272,13 @@ function compressNodeLists(node) {
 						else parentNode.push(childNode);
 					}
 
-					else if (Utils.$isPrimitive(childNode)) {
+					else if (Utils.isPrimitive(childNode)) {
 						childNode = RTTI.$toString(childNode);
 						if (stringIndex) parentNode[parentNode.length - stringIndex] += childNode;
 						else stringIndex++, parentNode.push(childNode);
 					}
 
-					else if (Utils.$isArray(childNode) && childNode[0] === Constants.AST_UNDEFINED) {
+					else if (Utils.isArray(childNode) && childNode[0] === Constants.AST_UNDEFINED) {
 						childNode = RTTI.$toString(undefined);
 						if (stringIndex) parentNode[parentNode.length - stringIndex] += childNode;
 						else stringIndex++, parentNode.push(childNode);
@@ -291,7 +291,7 @@ function compressNodeLists(node) {
 
 				}
 
-				if (parentNode.length === 2 && Utils.$isString(parentNode[1])) {
+				if (parentNode.length === 2 && Utils.isString(parentNode[1])) {
 					parentNode = parentNode[1];
 				}
 
@@ -309,7 +309,7 @@ function compressNodeLists(node) {
 	return doCompress(node);
 }
 
-var Optimize = function(node) {
+var Optimize = function (node) {
 	cleanupReturnStatements([node], 0);
 	removeUnusedVars(node);
 	return compressNodeLists(node);

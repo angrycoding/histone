@@ -4,29 +4,29 @@ import Parser from '../Parser';
 import Processor from '../Processor';
 import Constants from '../Constants';
 
-const 
+const
 	HistoneMacro = RTTI.$Macro,
 	BasePrototype = RTTI.$Base.prototype,
 	StringPrototype = RTTI.$String.prototype,
 	DO_BOTH = 0, DO_START = -1, DO_END = 1;
 
-function stripTrim(self, args, direction) {
+const stripTrim = (self, args, direction) => {
 	var arg, chars = '', start = -1, length = self.length;
-	while (args.length) if (Utils.$isString(arg = args.shift())) chars += arg;
+	while (args.length) if (Utils.isString(arg = args.shift())) chars += arg;
 	if (chars.length === 0) chars = ' \n\r\t';
 
 	if (direction === DO_BOTH || direction === DO_START) {
-		while (start < length && chars.indexOf(self.charAt(++start)) !== -1){}
+		while (start < length && chars.indexOf(self.charAt(++start)) !== -1) { }
 	} else start = 0;
 
 	if (direction === DO_BOTH || direction === DO_END) {
-		while (length >= 0 && chars.indexOf(self.charAt(--length)) !== -1){}
+		while (length >= 0 && chars.indexOf(self.charAt(--length)) !== -1) { }
 	}
 
 	return self.slice(start, length + 1);
 }
 
-function includesContains(self, args) {
+const includesContains = (self, args) => {
 	if (!args.length) return false;
 	var fragment = RTTI.$toString(args[0]),
 		start = (args.length >= 2 ? RTTI.$toInt(args[1]) : 0);
@@ -34,14 +34,14 @@ function includesContains(self, args) {
 	return self.slice(start).includes(fragment);
 }
 
-function padStartEnd(self, args, direction) {
+const padStartEnd = (self, args, direction) => {
 	var targetLength = RTTI.$toInt(args[0]);
 	if (targetLength === undefined || targetLength <= self.length) return self;
 	var padString = (args.length >= 2 ? RTTI.$toString(args[1]) : ' ');
 	return direction === DO_START ? self.padStart(targetLength, padString) : self.padEnd(targetLength, padString);
 }
 
-function indexOfLastIndexOf(self, args, direction) {
+const indexOfLastIndexOf = (self, args, direction) => {
 	if (!args.length) return -1;
 	var callArgs = [RTTI.$toString(args[0])];
 	var start = RTTI.$toInt(args[1]);
@@ -49,8 +49,8 @@ function indexOfLastIndexOf(self, args, direction) {
 	if (args.length >= 2) callArgs.push(start);
 	return (
 		direction === DO_START ?
-		String.prototype.indexOf.apply(self, callArgs) :
-		String.prototype.lastIndexOf.apply(self, callArgs)
+			String.prototype.indexOf.apply(self, callArgs) :
+			String.prototype.lastIndexOf.apply(self, callArgs)
 	);
 }
 
@@ -70,18 +70,18 @@ RTTI.$register(StringPrototype, Constants.RTTI_M_GET, (self, args) => {
 
 RTTI.$register(StringPrototype, 'isString', true);
 RTTI.$register(StringPrototype, 'toString', Constants.RTTI_R_SELF);
-RTTI.$register(StringPrototype, 'toNumber', (self) => Utils.$str2num(self));
+RTTI.$register(StringPrototype, 'toNumber', (self) => Utils.str2num(self));
 RTTI.$register(StringPrototype, 'toBoolean', (self) => self.length > 0);
 RTTI.$register(StringPrototype, 'toJSON', (self) => JSON.stringify(self));
 RTTI.$register(StringPrototype, 'length', (self) => self.length);
 RTTI.$register(StringPrototype, 'toLowerCase', (self) => self.toLowerCase());
 RTTI.$register(StringPrototype, 'toUpperCase', (self) => self.toUpperCase());
-RTTI.$register(StringPrototype, 'htmlentities', (self) => Utils.$htmlentities(self));
+RTTI.$register(StringPrototype, 'htmlentities', (self) => Utils.htmlentities(self));
 
 RTTI.$register(StringPrototype, 'split', (self, args) => {
 	var separator = args[0];
-	if (Utils.$isString(separator)) {
-		separator = Utils.$escapeRegExp(separator);
+	if (Utils.isString(separator)) {
+		separator = Utils.escapeRegExp(separator);
 		separator = new RegExp(separator, 'g');
 	}
 	return self.split(separator instanceof RegExp ? separator : '');
@@ -123,8 +123,8 @@ RTTI.$register(StringPrototype, 'replace', (self, args, scope, ret) => {
 
 	var search = args[0], replace = args[1];
 
-	if (Utils.$isString(search))
-		search = new RegExp(Utils.$escapeRegExp(search), 'g');
+	if (Utils.isString(search))
+		search = new RegExp(Utils.escapeRegExp(search), 'g');
 
 	if (search instanceof RegExp) {
 
@@ -134,18 +134,16 @@ RTTI.$register(StringPrototype, 'replace', (self, args, scope, ret) => {
 				result = '', lastPos = 0,
 				resultState = Constants.RTTI_V_CLEAN;
 
-			Utils.$for(function(iterator) {
+			Utils.forAsync((iterator) => {
 
 				if (match = search.exec(self)) {
 					if (lastPos < match.index) result += self.slice(lastPos, match.index);
 					lastPos = match.index + match[0].length;
-					replace.call(Array.prototype.slice.call(match), scope, processReplace || (
-						processReplace = function(value, state) {
-							resultState |= state;
-							result += value;
-							iterator();
-						}
-					));
+					replace.call(Array.prototype.slice.call(match), scope, (value, state) => {
+						resultState |= state;
+						result += value;
+						iterator();
+					});
 				}
 
 				else {
@@ -162,8 +160,8 @@ RTTI.$register(StringPrototype, 'replace', (self, args, scope, ret) => {
 
 RTTI.$register(StringPrototype, 'eval', (self, args, scope, ret) => {
 	var thisObj = args[0], baseURI = args[1];
-	if (!Utils.$isString(baseURI)) baseURI = scope.baseURI;
-	try { self = Parser(self, baseURI); } catch (exception) {}
+	if (!Utils.isString(baseURI)) baseURI = scope.baseURI;
+	try { self = Parser(self, baseURI); } catch (exception) { }
 	(new Processor(baseURI, thisObj, scope.shadowObj)).process(self, ret);
 });
 

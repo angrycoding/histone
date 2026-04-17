@@ -28,13 +28,13 @@ const processArray = (node: any, scope: Processor, ret: Ret, nodeType: number) =
 	const isArray = (nodeType === Constants.AST_ARRAY);
 	const result = new HistoneArray();
 
-	Utils.$for((next, iteration) => {
+	Utils.forAsync((next, iteration) => {
 		if (!next) return ret(result, resultState);
 		processNode(node[iteration], scope, (value, state) => {
 			resultState |= state;
 			if (state & Constants.RTTI_V_NORET) return ret(value, resultState);
 			if (isArray) result.set(value);
-			else result.set(value, node[next.iteration + 1]);
+			else result.set(value, node[iteration + 1]);
 			next();
 		});
 	}, 1, node.length - 1, isArray ? 1 : 2);
@@ -77,12 +77,12 @@ const processUnaryMinus = (node: any, scope: Processor, ret: Ret) => {
 const processBitwise = (node: any, scope: Processor, ret: Ret) => {
 	processNode(node[1], scope, (left, leftState) => {
 		if (leftState & Constants.RTTI_V_NORET) return ret(left, leftState);
-		left = (Utils.$isNumber(left = RTTI.$toNumber(left)) ? left | 0 : 0);
+		left = (Utils.isNumber(left = RTTI.$toNumber(left)) ? left | 0 : 0);
 		if (node[0] === Constants.AST_BNOT) ret(~left, leftState);
 		else processNode(node[2], scope, (right, rightState) => {
 			leftState |= rightState;
 			if (rightState & Constants.RTTI_V_NORET) return ret(right, leftState);
-			right = (Utils.$isNumber(right = RTTI.$toNumber(right)) ? right | 0 : 0);
+			right = (Utils.isNumber(right = RTTI.$toNumber(right)) ? right | 0 : 0);
 			switch (node[0]) {
 				case Constants.AST_BOR: left |= right; break;
 				case Constants.AST_BXOR: left ^= right; break;
@@ -103,15 +103,15 @@ const processComparison = (node: any, scope: Processor, ret: Ret) => {
 			if (rightState & Constants.RTTI_V_NORET) return ret(right, leftState);
 
 			// String OP Number
-			if (Utils.$isString(left) && Utils.$isNumber(right)) {
-				if (Utils.$isString(left = RTTI.$toNumber(left, left))) {
+			if (Utils.isString(left) && Utils.isNumber(right)) {
+				if (Utils.isString(left = RTTI.$toNumber(left, left))) {
 					right = RTTI.$toString(right);
 				}
 			}
 
 			// Number OP String
-			else if (Utils.$isNumber(left) && Utils.$isString(right)) {
-				if (Utils.$isString(right = RTTI.$toNumber(right, right))) {
+			else if (Utils.isNumber(left) && Utils.isString(right)) {
+				if (Utils.isString(right = RTTI.$toNumber(right, right))) {
 					left = RTTI.$toString(left);
 				}
 			}
@@ -122,10 +122,10 @@ const processComparison = (node: any, scope: Processor, ret: Ret) => {
 				right = right.toJavaScript().getTime();
 			}
 
-			if (!Utils.$isNumber(left) || !Utils.$isNumber(right)) {
+			if (!Utils.isNumber(left) || !Utils.isNumber(right)) {
 
 
-				if (!Utils.$isString(left) || !Utils.$isString(right)) {
+				if (!Utils.isString(left) || !Utils.isString(right)) {
 					left = RTTI.$toBoolean(left);
 					right = RTTI.$toBoolean(right);
 				}
@@ -168,7 +168,7 @@ const processArithmetical = (node: any, scope: Processor, ret: Ret) => {
 				case Constants.AST_DIV: left /= right; break;
 				case Constants.AST_MOD: left %= right; break;
 			}
-			ret(Utils.$isNumber(left) ? left : undefined, leftState);
+			ret(Utils.isNumber(left) ? left : undefined, leftState);
 		});
 	});
 }
@@ -180,7 +180,7 @@ const processAddition = (node: any, scope: Processor, ret: Ret) => {
 			leftState |= rightState;
 			if (rightState & Constants.RTTI_V_NORET) return ret(right, leftState);
 			transform: {
-				if (!(Utils.$isString(left) || Utils.$isString(right))) {
+				if (!(Utils.isString(left) || Utils.isString(right))) {
 
 					if (left instanceof HistoneArray && right instanceof HistoneArray) {
 						left = left.concat(right);
@@ -189,13 +189,13 @@ const processAddition = (node: any, scope: Processor, ret: Ret) => {
 
 					const nLeft = RTTI.$toNumber(left), nRight = RTTI.$toNumber(right);
 
-					if (Utils.$isNumber(nLeft)) {
-						left = (Utils.$isNumber(nRight) ? nLeft + nRight : undefined);
+					if (Utils.isNumber(nLeft)) {
+						left = (Utils.isNumber(nRight) ? nLeft + nRight : undefined);
 						break transform;
 					}
 
-					if (Utils.$isNumber(nRight)) {
-						left = (Utils.$isNumber(nLeft) ? nLeft + nRight : undefined);
+					if (Utils.isNumber(nRight)) {
+						left = (Utils.isNumber(nLeft) ? nLeft + nRight : undefined);
 						break transform;
 					}
 
@@ -214,7 +214,7 @@ const processCall = (node: any, scope: Processor, ret: Ret) => {
 	const values: any[] = [];
 	let resultState = Constants.RTTI_V_CLEAN;
 
-	Utils.$for((iterator, iteration) => {
+	Utils.forAsync((iterator, iteration) => {
 
 		if (iterator) processNode(node[iteration], scope, (value, state) => {
 			resultState |= state;
@@ -249,7 +249,7 @@ const processMacro = (node: any, scope: Processor, ret: Ret) => {
 
 	let params, resultState;
 
-	if (Utils.$isArray(params = node[1])) {
+	if (Utils.isArray(params = node[1])) {
 		resultState = Constants.RTTI_V_CLEAN;
 		while (params.length) {
 			resultState |= processRef(params.shift(), scope)[1];
@@ -260,12 +260,12 @@ const processMacro = (node: any, scope: Processor, ret: Ret) => {
 
 	params = new Array(node[3] || 0);
 
-	Utils.$for((iterator, iteration) => {
+	Utils.forAsync((iterator, iteration) => {
 		if (!iterator) return ret(new HistoneMacro(params, node[2], scope), resultState);
 		processNode(node[iteration + 1], scope, (value, valueState) => {
 			resultState |= valueState;
 			if (resultState & Constants.RTTI_V_NORET) return ret(value, resultState);
-			params[node[iterator.iteration]] = value;
+			params[node[iteration]] = value;
 			iterator();
 		});
 	}, 4, node.length - 1, 2);
@@ -276,7 +276,7 @@ const processIf = (node: any, scope: Processor, retn: Ret, retf: Ret, start: num
 	const last = node.length - 1;
 	let resultState = Constants.RTTI_V_CLEAN;
 
-	Utils.$for((iterator, iteration) => {
+	Utils.forAsync((iterator, iteration) => {
 
 
 		if (!iterator) return retn('', resultState);
@@ -294,7 +294,7 @@ const processIf = (node: any, scope: Processor, retn: Ret, retf: Ret, start: num
 				if (resultState & Constants.RTTI_V_NORET) return retf(value, resultState);
 				if (!RTTI.$toBoolean(value)) return iterator();
 				processNode(
-					node[iterator.iteration],
+					node[iteration],
 					scope.extend(),
 					(value, state) => retn(value, resultState | state),
 					(value, state) => retf(value, resultState | state)
@@ -310,7 +310,7 @@ const processNodeList = (node: any, scope: Processor, retn: Ret, retf: Ret) => {
 
 	let result = '', resultState = Constants.RTTI_V_CLEAN;
 
-	Utils.$for((iterator, iteration) => {
+	Utils.forAsync((iterator, iteration) => {
 		if (!iterator) return retn(result, resultState);
 		processNode(node[iteration], scope, (value, state) => {
 
@@ -338,7 +338,7 @@ const processWhile = (node: any, scope: Processor, retn: Ret, retf: Ret) => {
 	let loopScope, result = '', resultState = Constants.RTTI_V_CLEAN;
 	const loopBody = node[1], loopCondition = (node.length > 2 ? node[2] : true);
 
-	Utils.$for((iterator) => {
+	Utils.forAsync((iterator, iteration) => {
 
 		processNode(loopCondition, scope, (value, state) => {
 			resultState |= state;
@@ -350,7 +350,7 @@ const processWhile = (node: any, scope: Processor, retn: Ret, retf: Ret) => {
 			loopScope = scope.extend();
 
 			loopScope.putVar({
-				'iteration': iterator.iteration,
+				'iteration': iteration,
 				'condition': value
 			}, 0, false);
 
@@ -463,7 +463,7 @@ const processFor = (node: any, scope: Processor, retn: Ret, retf: Ret) => {
 
 const processNode = (node: any, scope: Processor, retn: Ret, retf?: Ret) => {
 
-	if (!Utils.$isArray(node)) return retn(node, Constants.RTTI_V_CLEAN);
+	if (!Utils.isArray(node)) return retn(node, Constants.RTTI_V_CLEAN);
 
 	switch (node[0]) {
 

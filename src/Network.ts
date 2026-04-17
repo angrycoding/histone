@@ -40,8 +40,8 @@ function resolveCache(key, processor, done, doCache) {
 
 	if (doCache) callArgs = (
 		RESOURCE_CACHE.hasOwnProperty(key) ?
-		RESOURCE_CACHE[key] :
-		RESOURCE_CACHE[key] = []
+			RESOURCE_CACHE[key] :
+			RESOURCE_CACHE[key] = []
 	);
 
 	else if (RESOURCE_CACHE.hasOwnProperty(key)) {
@@ -49,9 +49,9 @@ function resolveCache(key, processor, done, doCache) {
 	}
 
 
-	Utils.$for(function(iterator) {
+	Utils.forAsync(iterator => {
 
-		if (!next) next = [function() {
+		if (!next) next = [function () {
 			callArgs = Array.prototype.slice.call(arguments);
 			if (doCache) RESOURCE_CACHE[key] = callArgs;
 			iterator();
@@ -83,12 +83,12 @@ function getNoCacheState(requestProps) {
 
 function mergeQueryString(resourceURI, queryParams) {
 
-	resourceURI = Utils.$parseURI(resourceURI);
+	resourceURI = Utils.parseURI(resourceURI);
 
 	var queryString = resourceURI.query, outputQuery = new HistoneArray();
 
 	if (typeof queryString === 'string') {
-		queryString.replace(/([^?=&]+)(=([^&]*))?/g, function($0, $1, $2, $3) {
+		queryString.replace(/([^?=&]+)(=([^&]*))?/g, function ($0, $1, $2, $3) {
 			outputQuery.set($3 || '', $1);
 		});
 	}
@@ -100,12 +100,12 @@ function mergeQueryString(resourceURI, queryParams) {
 	}
 
 
-	resourceURI.query = outputQuery.concat(queryParams).map(function(value, key) {
+	resourceURI.query = outputQuery.concat(queryParams).map(function (value, key) {
 		return key + '=' + encodeURIComponent(value);
 	}).getValues().join('&');
 
 
-	return Utils.$formatURI(resourceURI);
+	return Utils.forAsyncmatURI(resourceURI);
 }
 
 function filterRequestProps(resourceURI, requestProps, noCache, ret) {
@@ -137,46 +137,46 @@ function filterRequestProps(resourceURI, requestProps, noCache, ret) {
 }
 
 function setResourceLoader(resourceLoader) {
-	if (!Utils.$isFunction(resourceLoader)) return;
+	if (!Utils.isFunction(resourceLoader)) return;
 	RESOURCE_LOADER = resourceLoader;
 }
 
 function loadResource(resourceURI, ret, noCache, props) {
-	if (!Utils.$isFunction(RESOURCE_LOADER)) ret();
-	else filterRequestProps(resourceURI, props, noCache, function(resourceURI, props) {
+	if (!Utils.isFunction(RESOURCE_LOADER)) ret();
+	else filterRequestProps(resourceURI, props, noCache, function (resourceURI, props) {
 		RESOURCE_LOADER(resourceURI, ret, props);
 	});
 }
 
 function loadText(requestURI, ret) {
 
-	if (!Utils.$isFunction(ret)) return;
-	if (!Utils.$isString(requestURI)) return ret();
+	if (!Utils.isFunction(ret)) return;
+	if (!Utils.isString(requestURI)) return ret();
 
 	var requestProps, scope, args = Array.prototype.slice.call(arguments, 2).sort(aSorter);
 
 	if (args[0] instanceof RTTI_R) args.shift();
 	if (args[0] instanceof Processor) {
 		scope = args.shift();
-		requestURI = Utils.$resolveURI(requestURI, scope.baseURI);
-		if (!Utils.$isString(requestURI)) return ret();
+		requestURI = Utils.resolveURI(requestURI, scope.baseURI);
+		if (!Utils.isString(requestURI)) return ret();
 	}
 
 	if (args.length) requestProps = RTTI.$toHistone(args.shift());
 
 	var noCache = getNoCacheState(requestProps);
-	getCache([CACHE_TEXT, requestURI], function(retn, retf, result, state) {
+	getCache([CACHE_TEXT, requestURI], function (retn, retf, result, state) {
 		if (state) retf(result, noCache ? Constants.RTTI_V_DIRTY : Constants.RTTI_V_CLEAN);
-		else loadResource(requestURI, function(result) {
-			retn(Utils.$isString(result) ? result : undefined, true);
+		else loadResource(requestURI, function (result) {
+			retn(Utils.isString(result) ? result : undefined, true);
 		}, noCache, requestProps);
 	}, ret, noCache);
 }
 
 function loadJSON(requestURI, ret) {
 
-	if (!Utils.$isFunction(ret)) return;
-	if (!Utils.$isString(requestURI)) return ret();
+	if (!Utils.isFunction(ret)) return;
+	if (!Utils.isString(requestURI)) return ret();
 
 	var requestProps, scope, type = RTTI_R_HISTONE,
 		args = Array.prototype.slice.call(arguments, 2).sort(aSorter);
@@ -184,24 +184,24 @@ function loadJSON(requestURI, ret) {
 	if (args[0] instanceof RTTI_R) type = args.shift();
 	if (args[0] instanceof Processor) {
 		scope = args.shift();
-		requestURI = Utils.$resolveURI(requestURI, scope.baseURI);
-		if (!Utils.$isString(requestURI)) return ret();
+		requestURI = Utils.resolveURI(requestURI, scope.baseURI);
+		if (!Utils.isString(requestURI)) return ret();
 	}
 
 	if (args.length) requestProps = RTTI.$toHistone(args.shift());
 
 	var noCache = getNoCacheState(requestProps);
-	getCache([CACHE_JSON, requestURI], function(retn, retf, result, state) {
+	getCache([CACHE_JSON, requestURI], function (retn, retf, result, state) {
 		if (state) retf(result, noCache ? Constants.RTTI_V_DIRTY : Constants.RTTI_V_CLEAN);
-		else loadResource(requestURI, function(result) {
-			if (Utils.$isString(result)) try {
+		else loadResource(requestURI, function (result) {
+			if (Utils.isString(result)) try {
 				result = result.replace(/^\s*([$A-Z_][0-9A-Z_$]*)?\s*\(\s*/i, '');
 				result = result.replace(/\s*\)\s*(;\s*)*\s*$/, '');
 				result = JSON.parse(result);
 			} catch (exception) { result = undefined; }
 			retn(RTTI.$toHistone(result), true);
 		}, noCache, requestProps);
-	}, function(result, state) {
+	}, function (result, state) {
 		if (type === RTTI_R_JS)
 			result = RTTI.$toJavaScript(result);
 		ret(result, state);
@@ -223,7 +223,7 @@ function getCache(key, retn, retf, noCache) {
 
 
 	var promises = CACHE_PROMISES[key] = [retn, retf, doCache];
-	Utils.$for(function(next) {
+	Utils.forAsync(next => {
 
 		if (promises.length) {
 
@@ -231,7 +231,7 @@ function getCache(key, retn, retf, noCache) {
 			retf = promises.shift();
 			doCache = promises.shift();
 
-			resolveCache(key, retn, function() {
+			resolveCache(key, retn, function () {
 				retf.apply(this, arguments);
 				next();
 			}, doCache);
@@ -248,8 +248,8 @@ function getCache(key, retn, retf, noCache) {
 
 function loadTemplate(requestURI, ret) {
 
-	if (!Utils.$isFunction(ret)) return;
-	if (!Utils.$isString(requestURI)) return ret();
+	if (!Utils.isFunction(ret)) return;
+	if (!Utils.isString(requestURI)) return ret();
 
 	var thisObj, scope, type = RTTI_R_HISTONE,
 		args = Array.prototype.slice.call(arguments, 2).sort(aSorter);
@@ -257,35 +257,35 @@ function loadTemplate(requestURI, ret) {
 	if (args[0] instanceof RTTI_R) type = args.shift();
 	if (args[0] instanceof Processor) {
 		scope = args.shift();
-		requestURI = Utils.$resolveURI(requestURI, scope.baseURI);
-		if (!Utils.$isString(requestURI)) return ret();
+		requestURI = Utils.resolveURI(requestURI, scope.baseURI);
+		if (!Utils.isString(requestURI)) return ret();
 	}
 
 	if (args.length) thisObj = RTTI.$toHistone(args.shift());
 
-	getCache([CACHE_TEMPLATE, requestURI], function(retn, retf, cacheState, result, state) {
+	getCache([CACHE_TEMPLATE, requestURI], function (retn, retf, cacheState, result, state) {
 		switch (cacheState) {
 
 			case CACHE_STATE_RESULT: retf(result, state); break;
 
 			case CACHE_STATE_AST:
 				new Processor(requestURI, thisObj, scope ? scope.shadowObj : undefined)
-				.process(result, function(result, state) {
-					if (!(state & Constants.RTTI_V_DIRTY))
-						retn(CACHE_STATE_RESULT, result, state);
-					else retf(result, state);
-				});
+					.process(result, function (result, state) {
+						if (!(state & Constants.RTTI_V_DIRTY))
+							retn(CACHE_STATE_RESULT, result, state);
+						else retf(result, state);
+					});
 				break;
 
-			default: loadResource(requestURI, function(template) {
-				if (!Utils.$isString(template) && !(template instanceof Array)) {
+			default: loadResource(requestURI, function (template) {
+				if (!Utils.isString(template) && !(template instanceof Array)) {
 					template = undefined;
 				} else template = Parser(template, requestURI);
 				retn(CACHE_STATE_AST, template);
 			});
 
 		}
-	}, function(result, state) {
+	}, function (result, state) {
 		// console.info(result, state)
 		if (type === RTTI_R_JS)
 			result = RTTI.$toJavaScript(result);

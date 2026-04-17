@@ -136,7 +136,7 @@ const parseStartStatement = (lex: Tokenizer, result: any[]) => {
 		default: node = node.value;
 	}
 
-	switch (Utils.$isArray(node) ? node[0] : null) {
+	switch (Utils.isArray(node) ? node[0] : null) {
 		case T_NOP: return true;
 		case T_BREAK: return false;
 		case T_ARRAY: Array.prototype.push.apply(result, node.slice(1)); return true;
@@ -151,7 +151,7 @@ const extractReferences = (node: any[]) => {
 
 	function doExtract(node: any[]) {
 
-		if (Utils.$isArray(node)) switch (node[0]) {
+		if (Utils.isArray(node)) switch (node[0]) {
 
 			case Constants.AST_REF: {
 				if (node.length > 3) {
@@ -273,7 +273,7 @@ const arrayExpression = (lex: Tokenizer) => {
 			value = startExpression(lex);
 		}
 
-		else if (Utils.$isString(key = startExpression(lex)) && lex.nextToken(Tokens.COLON)) {
+		else if (Utils.isString(key = startExpression(lex)) && lex.nextToken(Tokens.COLON)) {
 			value = startExpression(lex);
 		}
 
@@ -416,7 +416,7 @@ const unaryExpression = (lex: Tokenizer): any => {
 
 	if (lex.nextToken(Tokens.MINUS)) {
 		const expr = unaryExpression(lex);
-		if (Utils.$isNumber(expr)) return -expr;
+		if (Utils.isNumber(expr)) return -expr;
 		return [Constants.AST_USUB, expr];
 	}
 
@@ -527,8 +527,8 @@ const ternaryExpression = (lex: Tokenizer) => {
 
 	// OPTIMIZATION: rewrite (!cond ? expr1 : expr2) INTO (cond ? expr2 : expr1)
 	if (
-		Utils.$isArray(result) && result[0] === Constants.AST_TERNARY &&
-		Utils.$isArray(result[1]) && result[1][0] === Constants.AST_NOT
+		Utils.isArray(result) && result[0] === Constants.AST_TERNARY &&
+		Utils.isArray(result[1]) && result[1][0] === Constants.AST_NOT
 	) {
 		result[1] = result[1][1];
 		if (result.length === 3) result.push([Constants.AST_UNDEFINED]);
@@ -648,7 +648,7 @@ const whileStatement = (lex: Tokenizer) => {
 
 	if (lex.nextToken(Tokens.AS)) {
 		label = (lex.nextToken(Tokens.ID) || parserException(lex)).value;
-		if (Utils.$isNumber(ctx.loopGet(label))) parserException(lex, E_DUPLICATE_LABEL(label));
+		if (Utils.isNumber(ctx.loopGet(label))) parserException(lex, E_DUPLICATE_LABEL(label));
 	}
 
 	if (!lex.nextToken(Tokens.BLOCK_END)) parserException(lex);
@@ -687,7 +687,7 @@ const forStatement = (lex: Tokenizer) => {
 
 	if (lex.nextToken(Tokens.AS)) {
 		expression = (lex.nextToken(Tokens.ID) || parserException(lex)).value;
-		if (Utils.$isNumber(ctx.loopGet(expression))) parserException(lex, E_DUPLICATE_LABEL(expression));
+		if (Utils.isNumber(ctx.loopGet(expression))) parserException(lex, E_DUPLICATE_LABEL(expression));
 	} else expression = null;
 
 
@@ -785,7 +785,7 @@ const breakContinueStatement = (lex: Tokenizer, type: number) => {
 	if (!lex.testToken(Tokens.BLOCK_END)) {
 		if (!(result = lex.nextToken(Tokens.ID)))
 			parserException(lex);
-		if (Utils.$isString(result = ctx.loopGet(result.value)))
+		if (Utils.isString(result = ctx.loopGet(result.value)))
 			parserException(lex, E_UNDEFINED_LABEL(result));
 	}
 
@@ -865,13 +865,13 @@ const ParseTemplate = (template: string, baseURI: string) => {
 }
 
 const Parser = (template: string, baseURI: string) => {
-	if (Utils.$isString(template)) {
+	if (Utils.isString(template)) {
 		if (TPL_AST_REGEXP.test(template)) try {
 			return JSON.parse(template);
 		} catch (exception) { }
 		return ParseTemplate(template, baseURI);
 	}
-	return (Utils.$isArray(template) ? template : [Constants.AST_UNDEFINED]);
+	return (Utils.isArray(template) ? template : [Constants.AST_UNDEFINED]);
 }
 
 export default Parser;

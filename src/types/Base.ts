@@ -8,7 +8,7 @@ const
 	validMemberName = /^[_$a-zA-Z][_$a-zA-Z0-9]*$/;
 
 function isValidMemberName(name) {
-	return (Utils.$isString(name) && validMemberName.test(name));
+	return (Utils.isString(name) && validMemberName.test(name));
 }
 
 RTTI.$register(BasePrototype, 'toJSON', 'null');

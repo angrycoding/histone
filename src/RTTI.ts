@@ -42,7 +42,7 @@ function aSorter(a, b) {
 }
 
 function isValidState(state) {
-	return (Utils.$isNumber(state) && state >= 0);
+	return (Utils.isNumber(state) && state >= 0);
 }
 
 function getPrototypeOf(value) {
@@ -72,7 +72,7 @@ function getMember(value, member, bool, type) {
 
 	var members, type;
 
-	if (Utils.$isArray(member)) {
+	if (Utils.isArray(member)) {
 		type = member[0];
 		member = member[1];
 	} else type = getType(value);
@@ -101,7 +101,7 @@ function callRaw(value, method, args, scope, ret) {
 		needJSArgs = member[2],
 		member = member[1];
 
-	if (!Utils.$isFunction(member)) {
+	if (!Utils.isFunction(member)) {
 		if (member === RTTI_R_SELF) member = value;
 		return (ret ? ret(member, state) : member);
 	}
@@ -110,7 +110,7 @@ function callRaw(value, method, args, scope, ret) {
 		args = [];
 	}
 
-	else if (!Utils.$isArray(args)) {
+	else if (!Utils.isArray(args)) {
 		args = [needJSArgs ? callRaw(args, Constants.RTTI_M_TOJS) : toHistone(args)];
 	}
 
@@ -148,7 +148,7 @@ function callMember(value, method) {
 		scope = (args[0] instanceof Constants.PROCESSOR ? args.shift() : undefined),
 		ret = (args[0] instanceof Function ? args.shift() : undefined);
 
-	if (args.length === 1 && !Utils.$isArray(args = args[0])) args = [args];
+	if (args.length === 1 && !Utils.isArray(args = args[0])) args = [args];
 
 
 	if (!ret) {
@@ -173,7 +173,7 @@ function register(type, methodName, value, state, needJSArgs) {
 	if (state instanceof RTTI_R) state = [needJSArgs, needJSArgs = state][0];
 
 
-	if (value !== RTTI_R_SELF && !Utils.$isFunction(value) && !needJSArgs)
+	if (value !== RTTI_R_SELF && !Utils.isFunction(value) && !needJSArgs)
 		value = toHistone(value);
 
 
@@ -205,7 +205,7 @@ function toHistone(value) {
 
 
 
-	if (Utils.$isArray(value)) {
+	if (Utils.isArray(value)) {
 		for (key = 0; key < value.length; key++) {
 			result.set(toHistone(value[key]));
 		}
@@ -232,7 +232,7 @@ export default {
 	$toJavaScript: (value) => callRaw(value, Constants.RTTI_M_TOJS),
 	$toNumber: (value, fallback?) => {
 		value = callRaw(value, 'toNumber');
-		return (Utils.$isNumber(value) ? value : fallback);
+		return (Utils.isNumber(value) ? value : fallback);
 	},
 
 
@@ -256,9 +256,9 @@ export default {
 	// $toAST: toAST,
 
 	$toInt: (value, min, max) => {
-		if (Utils.$isInteger(value = callRaw(value, 'toNumber'))) {
-			if (Utils.$isNumber(min) && value < min) return;
-			if (Utils.$isNumber(max) && value > max) return;
+		if (Utils.isInteger(value = callRaw(value, 'toNumber'))) {
+			if (Utils.isNumber(min) && value < min) return;
+			if (Utils.isNumber(max) && value > max) return;
 			return value;
 		}
 	}

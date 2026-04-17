@@ -23,7 +23,7 @@ function getBaseURI() {
 	try {
 
 		var prepareStackTrace = Error['prepareStackTrace'];
-		Error['prepareStackTrace'] = function(_, stack) { return stack; };
+		Error['prepareStackTrace'] = function (_, stack) { return stack; };
 		var error = new Error;
 		Error['captureStackTrace'](error, arguments.callee);
 		var stack = error['stack'];
@@ -34,7 +34,7 @@ function getBaseURI() {
 
 		return (
 			typeof window === 'undefined' ?
-			'' : window.location.href
+				'' : window.location.href
 		);
 
 	}
@@ -42,8 +42,8 @@ function getBaseURI() {
 
 function Histone(template, baseURI) {
 	var callerURI = getBaseURI();
-	if (!Utils.$isString(baseURI)) baseURI = callerURI;
-	else baseURI = Utils.$resolveURI(baseURI, callerURI);
+	if (!Utils.isString(baseURI)) baseURI = callerURI;
+	else baseURI = Utils.resolveURI(baseURI, callerURI);
 	if (template instanceof Template) template = template.getAST();
 	else template = Parser(template, baseURI);
 	return new Template(template, baseURI);

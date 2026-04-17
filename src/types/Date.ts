@@ -18,8 +18,8 @@ RTTI.$register(BasePrototype, 'isDate', false);
 RTTI.$register(NumberPrototype, 'toDate', (self, args) => {
 	var result = new Date(
 		Math.trunc ? Math.trunc(self) :
-		self < 0 ? Math.ceil(self) :
-		Math.floor(self)
+			self < 0 ? Math.ceil(self) :
+				Math.floor(self)
 	);
 	if (isFinite(result.getTime())) return new HistoneDate(result, args[0]);
 });
@@ -27,10 +27,10 @@ RTTI.$register(NumberPrototype, 'toDate', (self, args) => {
 RTTI.$register(StringPrototype, 'toDate', (self, args) => {
 
 	var fString = args.shift();
-	if (!Utils.$isString(fString)) return;
+	if (!Utils.isString(fString)) return;
 
 	var groups = [];
-	var format = new RegExp('^' + fString.replace(/([YMDhms])|.+?/g, function(match, format) {
+	var format = new RegExp('^' + fString.replace(/([YMDhms])|.+?/g, function (match, format) {
 
 		if (format) {
 			groups.push(format);
@@ -38,7 +38,7 @@ RTTI.$register(StringPrototype, 'toDate', (self, args) => {
 		}
 
 
-		return Utils.$escapeRegExp(match);
+		return Utils.escapeRegExp(match);
 
 	}) + '$');
 
@@ -80,7 +80,7 @@ RTTI.$register(ArrayPrototype, 'toDate', (self, args) => {
 		result.setMonth(value - 1);
 
 		if (!self.has('day')) break transform;
-		value = Utils.$getDaysInMonth(result.getFullYear(), result.getMonth() + 1);
+		value = Utils.getDaysInMonth(result.getFullYear(), result.getMonth() + 1);
 		value = RTTI.$toInt(self.get('day'), 1, value);
 		if (value === undefined) return;
 		result.setDate(value);
@@ -136,9 +136,9 @@ RTTI.$register(DatePrototype, 'toString', (self, args) => {
 		second = self.get('second'),
 		weekDay = new Date(year, month - 1, day).getDay() || 7;
 
-	if (!Utils.$isString(format)) format = i18n(Constants.DATE_FORMAT);
+	if (!Utils.isString(format)) format = i18n(Constants.DATE_FORMAT);
 
-	return format.replace(/[a-z]+/gi, function(match) {
+	return format.replace(/[a-z]+/gi, function (match) {
 
 		var longMatch = !(match.length % 2) ? 1 : 0;
 
@@ -177,7 +177,7 @@ RTTI.$register(DatePrototype, 'toString', (self, args) => {
 			// Hour
 			case 'h':
 			case 'hh':
-			return addZero((hour > 12 ? hour - 12 : hour) || 12, longMatch);
+				return addZero((hour > 12 ? hour - 12 : hour) || 12, longMatch);
 
 			case 'hhh':
 			case 'hhhh':

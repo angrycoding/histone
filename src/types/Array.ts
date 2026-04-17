@@ -8,26 +8,27 @@ const
 	BasePrototype = RTTI.$Base.prototype,
 	ArrayPrototype = HistoneArray.prototype;
 
-function mergeSort(arr, sorter, ret) {
-	var length = arr.length;
+const mergeSort = (arr, sorter, ret) => {
+	const length = arr.length;
 	if (length < 2) return ret(arr);
-	var middle = parseInt(length / 2);
-	mergeSort(arr.slice(0, middle), sorter, function (left) {
-		mergeSort(arr.slice(middle, length), sorter, function (right) {
+	const middle = parseInt(length / 2);
+	mergeSort(arr.slice(0, middle), sorter, (left) => {
+		mergeSort(arr.slice(middle, length), sorter, (right) => {
 			merge(left, right, sorter, ret);
 		});
 	});
 }
 
-function merge(left, right, sorter, ret) {
-	var processCompare, result = [];
-	Utils.$for(function (iterator) {
+const merge = (left, right, sorter, ret) => {
+	let processCompare;
+	const result = [];
+	Utils.forAsync((iterator) => {
 		if (!left.length || !right.length) {
 			Array.prototype.push.apply(result, left);
 			Array.prototype.push.apply(result, right);
 			ret(result);
 		} else sorter(left[0], right[0], processCompare || (
-			processCompare = function (comparison) {
+			processCompare = (comparison) => {
 				result.push(comparison ? right.shift() : left.shift());
 				iterator();
 			}
@@ -74,7 +75,7 @@ RTTI.$register(ArrayPrototype, 'toJSON', (self) => {
 		}
 	}
 	if (isArray) return '[' + result.join(',') + ']';
-	return '{' + result.map(function (value, index) {
+	return '{' + result.map((value, index) => {
 		return JSON.stringify(keys[index]) + ':' + value;
 	}).join(',') + '}';
 });
@@ -144,24 +145,25 @@ RTTI.$register(ArrayPrototype, 'group', (self, args, scope, ret) => {
 	var processItem, result = new HistoneArray(),
 		keys = self.getKeys(), values = self.getValues();
 
-	Utils.$for(function (iterator, iteration) {
+	Utils.forAsync((iterator, iteration) => {
 
 		if (!iterator) return ret(result, resultState);
 
 		filter.call(
 			args.concat(values[iteration], keys[iteration], self),
-			scope, processItem || (processItem = function (value, state) {
+			scope,
+			(value, state) => {
 
 				(
 					result.has(value = RTTI.$toString(value)) ?
 						result.get(value) :
 						result.set(new HistoneArray(), value)
-				).set(values[iterator.iteration]);
+				).set(values[iteration]);
 
 				resultState |= state;
 				iterator();
 
-			})
+			}
 		);
 
 	}, 0, values.length - 1);
@@ -177,18 +179,19 @@ RTTI.$register(ArrayPrototype, 'find', (self, args, scope, ret) => {
 		values = self.getValues(),
 		returnKey = RTTI.$toBoolean(args.shift());
 
-	Utils.$for(function (iterator, iteration) {
+	Utils.forAsync((iterator, iteration) => {
 
 		if (!iterator) return ret(undefined, resultState);
 
 		filter.call(
 			args.concat(values[iteration], keys[iteration], self),
-			scope, processItem || (processItem = function (value, state) {
+			scope,
+			(value, state) => {
 				resultState |= state;
 				RTTI.$toBoolean(value) ?
-					ret((returnKey ? keys : values)[iterator.iteration], resultState) :
+					ret((returnKey ? keys : values)[iteration], resultState) :
 					iterator();
-			})
+			}
 		);
 
 	}, 0, keys.length - 1);
@@ -262,19 +265,19 @@ RTTI.$register(ArrayPrototype, 'sort', (self, args, scope, ret) => {
 
 	if (!(sorter instanceof HistoneMacro)) sorter = null;
 
-	mergeSort(self.getValues().map(function (value, index) {
+	mergeSort(self.getValues().map((value, index) => {
 
 		return {
 			key: keys[index],
 			value: value
 		};
 
-	}), function (left, right, ret) {
+	}), (left, right, ret) => {
 
 		if (sorter) sorter.call(args.concat(
 			left.value, right.value,
 			left.key, right.key
-		), scope, function (value, state) {
+		), scope, (value, state) => {
 			resultState |= state;
 			ret(RTTI.$toBoolean(value));
 		});
@@ -285,7 +288,7 @@ RTTI.$register(ArrayPrototype, 'sort', (self, args, scope, ret) => {
 		);
 
 
-	}, function (result) {
+	}, (result) => {
 
 		var resultArray = new HistoneArray;
 
@@ -306,23 +309,24 @@ RTTI.$register(ArrayPrototype, 'reduce', (self, args, scope, ret) => {
 	var filter = args.shift();
 	if (!(filter instanceof HistoneMacro)) return ret();
 
-	var processItem, offset = 0,
+	var offset = 0,
 		keys = self.getKeys(),
 		values = self.getValues(),
 		resultState = Constants.RTTI_V_CLEAN,
 		result = (args.length ? args.shift() : (offset++, values[0]));
 
-	Utils.$for(function (iterator, iteration) {
+	Utils.forAsync((iterator, iteration) => {
 
 		if (!iterator) return ret(result, resultState);
 
 		filter.call(
 			args.concat(result, values[iteration], keys[iteration], self),
-			scope, processItem || (processItem = function (value, state) {
+			scope,
+			(value, state) => {
 				resultState |= state;
 				result = value;
 				iterator();
-			})
+			}
 		);
 
 

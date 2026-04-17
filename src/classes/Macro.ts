@@ -19,7 +19,7 @@ class HistoneMacro {
 
 
 
-			if (!Utils.$isFunction(ret)) {
+			if (!Utils.isFunction(ret)) {
 
 				args.push(ret);
 
@@ -49,7 +49,7 @@ class HistoneMacro {
 	}
 
 	bind(args) {
-		if (Utils.$isArray(args) && args.length) {
+		if (Utils.isArray(args) && args.length) {
 			var macro = this.clone();
 			macro.args = args.concat(macro.args);
 			return macro;
@@ -71,7 +71,7 @@ class HistoneMacro {
 				'arguments': callArgs
 			};
 
-		if (Utils.$isObject(mergeSelf)) {
+		if (Utils.isObject(mergeSelf)) {
 			for (var key in mergeSelf) {
 				if (mergeSelf.hasOwnProperty(key)) {
 					selfObj[key] = mergeSelf[key];
@@ -84,12 +84,12 @@ class HistoneMacro {
 
 
 		for (index = 0; index < macroParams.length; index++) {
-			if (Utils.$isUndefined(callArgs[index]))
+			if (Utils.isUndefined(callArgs[index]))
 				macroScope.putVar(macroParams[index], index + 1, true);
 			else macroScope.putVar(callArgs[index], index + 1, false);
 		}
 
-		if (Utils.$isFunction(macroBody))
+		if (Utils.isFunction(macroBody))
 			macroBody = macroBody(callArgs);
 
 		macroScope.process(macroBody, ret);

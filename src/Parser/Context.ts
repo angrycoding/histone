@@ -21,45 +21,45 @@ function Context(baseURI) {
 	this.scopeEnter();
 }
 
-Context.prototype.macroEnter = function(node) {
+Context.prototype.macroEnter = function (node) {
 	this.macroChain.unshift(node, this.scopeChain.length - 1);
 };
 
-Context.prototype.macroExit = function() {
+Context.prototype.macroExit = function () {
 	this.macroChain.splice(0, 2);
 };
 
-Context.prototype.loopEnter = function(label) {
+Context.prototype.loopEnter = function (label) {
 	var loopChain = this.loopChain;
 	if (!arguments.length) loopChain.unshift([]);
 	else loopChain.unshift([label].concat(loopChain[0]));
 };
 
-Context.prototype.loopGet = function(label) {
+Context.prototype.loopGet = function (label) {
 	var labels = this.loopChain[0];
 	if (!arguments.length) return !!labels.length;
 	labels = labels.indexOf(label);
 	return (labels === -1 ? label : labels);
 }
 
-Context.prototype.loopExit = function() {
+Context.prototype.loopExit = function () {
 	this.loopChain.shift();
 };
 
-Context.prototype.scopeEnter = function() {
+Context.prototype.scopeEnter = function () {
 	this.indexChain.unshift(0);
 	this.scopeChain.unshift({});
 };
 
 
-Context.prototype.setVar = function(name, value) {
+Context.prototype.setVar = function (name, value) {
 
-	if (!Utils.$isString(name)) return;
+	if (!Utils.isString(name)) return;
 
 	var variables = this.scopeChain[0];
 
 	if (arguments.length > 1 && isPrimitiveVal(value)) {
-		variables[name] = {primitive: true, value: value};
+		variables[name] = { primitive: true, value: value };
 		return;
 	}
 
@@ -75,7 +75,7 @@ Context.prototype.setVar = function(name, value) {
 
 };
 
-Context.prototype.getVar = function(name) {
+Context.prototype.getVar = function (name) {
 
 	var level, variables, variable,
 		macroChain = this.macroChain,
@@ -99,7 +99,7 @@ Context.prototype.getVar = function(name) {
 	}
 };
 
-Context.prototype.scopeExit = function() {
+Context.prototype.scopeExit = function () {
 	this.scopeChain.shift();
 	this.indexChain.shift();
 };

@@ -1,22 +1,20 @@
-var MS_IN_DAY = (1000 * 60 * 60 * 24),
+const
 	DOUBLE_SLASH = /\/\//g,
 	TRAILING_FRAGMENT = /([^\/]*)$/,
 	REGEXP_ESCAPE = /([.?*+^$[\]\\(){}|-])/g,
-	URL_PARSER_REGEXP = /^(([^:\/?#]+):)?(\/\/([^\/?#]*))?([^?\#]*)(\?([^#]*))?(#(.*))?/;
+	URL_PARSER_REGEXP = /^(([^:\/?#]+):)?(\/\/([^\/?#]*))?([^?\#]*)(\?([^#]*))?(#(.*))?/,
+	str2num_re = /^\s*([-+])?(?:(?:0[xX]([0-9A-Fa-f]+))|(?:0[bB]([0-1]+))|((?:[0-9]*\.)?[0-9]+(?:[eE][+-]?[0-9]+)?))\s*$/;
 
-
-var str2num_re = /^\s*([-+])?(?:(?:0[xX]([0-9A-Fa-f]+))|(?:0[bB]([0-1]+))|((?:[0-9]*\.)?[0-9]+(?:[eE][+-]?[0-9]+)?))\s*$/;
-
-function isNumber(value) {
+const isNumber = (value: any) => {
 	return (typeof value === 'number' && isFinite(value));
 }
 
 
-var isInteger = ('isInteger' in Number ? Number.isInteger : function (value) {
+const isInteger = ('isInteger' in Number ? Number.isInteger : (value: any) => {
 	return isNumber(value) && !(value % 1);
 });
 
-function str2num(value) {
+const str2num = (value: any) => {
 	if (typeof value === 'string' && (value = value.match(str2num_re))) {
 		var negative = (value[1] === '-');
 		if (value[4]) value = parseFloat(value[4]);
@@ -29,62 +27,68 @@ function str2num(value) {
 	}
 }
 
-function forAsync(iterator, begin, end, step) {
+const forAsync = (iterator: (
+	next: () => void,
+	iteration: number
+) => void, ...args: number[]) => {
 
-	if (arguments.length < 3) end = Infinity;
-
+	let [begin, end, step] = args;
+	if (args.length < 2) end = Infinity;
 	if (!begin) begin = 0;
 	if (!step) step = 1;
 
-	var calls = 0,
-		idle = true,
+	let calls = 0, idle = true;
 
-		it = function () {
-			calls += 1;
-			if (idle) {
-				idle = false;
+	let iteration = -step + begin;
 
-				while (calls > 0) {
-					calls -= 1;
+	const it = () => {
+		calls += 1;
+		if (idle) {
+			idle = false;
 
-					iterator((it.iteration += step) <= end ? it : null, it.iteration);
+			while (calls > 0) {
+				calls -= 1;
 
-				}
+				const a = iteration += step;
 
-				idle = true;
+				iterator(a <= end ? it : null, a);
+
 			}
-		};
 
-	it.iteration = -step + begin;
+			idle = true;
+		}
+	};
+
+	// it.iteration = ;
 
 
 	it();
 
 }
 
-function isUndefined(value) {
+const isUndefined = (value: any) => {
 	return (typeof value === 'undefined');
 }
 
-function isString(value) {
+const isString = (value: any) => {
 	return (typeof value === 'string');
 }
 
 
-var isArray = ('isArray' in Array ? Array.isArray : function (value) {
+const isArray = ('isArray' in Array ? Array.isArray : (value: any) => {
 	return (value instanceof Array);
 });
 
 
-function isFunction(value) {
+const isFunction = (value: any) => {
 	return (typeof value === 'function');
 }
 
-function isObject(value) {
+const isObject = (value: any) => {
 	return (typeof value === 'object');
 }
 
-function isPrimitive(value) {
+const isPrimitive = (value: any) => {
 	return (
 		value === null ||
 		typeof value === 'undefined' ||
@@ -94,7 +98,7 @@ function isPrimitive(value) {
 	);
 }
 
-function parseURI(uri) {
+const parseURI = (uri: any) => {
 	if (!isString(uri)) return {};
 	var result = uri.match(URL_PARSER_REGEXP);
 	return {
@@ -106,7 +110,7 @@ function parseURI(uri) {
 	};
 }
 
-function formatURI(uri) {
+const formatURI = (uri) => {
 	return (
 		(uri.scheme ? uri.scheme + '://' : '') +
 		(uri.authority ? uri.authority : '') +
@@ -116,7 +120,7 @@ function formatURI(uri) {
 	);
 }
 
-function removeDotSegments(path) {
+const removeDotSegments = (path) => {
 
 	if (path === '/') return '/';
 
@@ -140,7 +144,7 @@ function removeDotSegments(path) {
 }
 
 
-function resolveURI(relURI, baseURI) {
+const resolveURI = (relURI, baseURI) => {
 
 	var absURI = '', absScheme,
 		absAuthority, absPath,
@@ -215,11 +219,11 @@ function resolveURI(relURI, baseURI) {
 	return absURI;
 }
 
-function escapeRegExp(string) {
+const escapeRegExp = (string) => {
 	return string.replace(REGEXP_ESCAPE, '\\$1');
 }
 
-function htmlentities(string) {
+const htmlentities = (string: any) => {
 	if (!isString(string)) return;
 	return string.replace(/&/g, "&amp;")
 		.replace(/</g, "&lt;")
@@ -228,19 +232,19 @@ function htmlentities(string) {
 		.replace(/'/g, "&#039;");
 }
 
-function isLeapYear(year) {
+const isLeapYear = (year) => {
 	// високосный: кратен 4, но не 100, кроме кратных 400
 	return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
 }
 
-function getDaysInMonth(year, month) {
+const getDaysInMonth = (year, month) => {
 	if (month === 2) return isLeapYear(year) ? 29 : 28;
 	if ([4, 6, 9, 11].includes(month)) return 30;
 	return 31;
 }
 
-function dateOffset(date, offset) {
-	if (isString(offset)) offset.replace(/((?:[+-]\d+)|\^|\$)([YMWDhms])/g, function ($0, opValue, period) {
+const dateOffset = (date, offset) => {
+	if (isString(offset)) offset.replace(/((?:[+-]\d+)|\^|\$)([YMWDhms])/g, (_0, opValue, period) => {
 
 		if (opValue[0] === '+' || opValue[0] === '-') {
 
@@ -351,21 +355,21 @@ function dateOffset(date, offset) {
 
 
 export default {
-	$str2num: str2num,
-	$for: forAsync,
-	$escapeRegExp: escapeRegExp,
-	$isPrimitive: isPrimitive,
-	$isUndefined: isUndefined,
-	$isString: isString,
-	$isArray: isArray,
-	$isNumber: isNumber,
-	$isInteger: isInteger,
-	$isObject: isObject,
-	$isFunction: isFunction,
-	$htmlentities: htmlentities,
-	$parseURI: parseURI,
-	$formatURI: formatURI,
-	$resolveURI: resolveURI,
-	$getDaysInMonth: getDaysInMonth,
-	$dateOffset: dateOffset
+	str2num,
+	forAsync,
+	escapeRegExp,
+	isPrimitive,
+	isUndefined,
+	isString,
+	isArray,
+	isNumber,
+	isInteger,
+	isObject,
+	isFunction,
+	htmlentities,
+	parseURI,
+	formatURI,
+	resolveURI,
+	getDaysInMonth,
+	dateOffset
 };

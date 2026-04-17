@@ -7,7 +7,7 @@ class HistoneDate extends HistoneArray {
 		super();
 		var date = Array.prototype.slice.call(arguments);
 
-		date = Utils.$dateOffset((
+		date = Utils.dateOffset((
 			date[0] instanceof Date ?
 				date.shift() : new Date
 		), date.shift());

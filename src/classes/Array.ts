@@ -13,13 +13,13 @@ class HistoneArray {
 			values = this.getValues(),
 			result = new HistoneArray();
 
-		if (!Utils.$isFunction(retf)) {
+		if (!Utils.isFunction(retf)) {
 			while (keys.length)
 				result.set(retn(values.shift(), keys.shift()));
 			return result;
 		}
 
-		else Utils.$for((next, index) => {
+		else Utils.forAsync((next, index) => {
 			if (next) {
 				key = keys[index];
 				if (!processItem) processItem = (value) => (result.set(value, key), next());
@@ -36,10 +36,10 @@ class HistoneArray {
 			isArray = this.isArray(),
 			result = new HistoneArray();
 
-		Utils.$for((next, index) => {
+		Utils.forAsync((next, index) => {
 			if (!next) return retf(result);
 			key = keys[index], value = values[index];
-			if (!processItem) processItem = function (include) {
+			if (!processItem) processItem = (include) => {
 				if (include) result.set(value, isArray ? undefined : key);
 				next();
 			};
@@ -54,7 +54,7 @@ class HistoneArray {
 			keys = this.getKeys(),
 			values = this.getValues();
 
-		Utils.$for((next, index) => {
+		Utils.forAsync((next, index) => {
 			if (next) {
 				if (!processItem) processItem = (result) => (result ? retf(true) : next());
 				retn(values[index], processItem, keys[index], this);
@@ -68,7 +68,7 @@ class HistoneArray {
 			keys = this.getKeys(),
 			values = this.getValues();
 
-		Utils.$for((next, index) => {
+		Utils.forAsync((next, index) => {
 			if (next) {
 				if (!processItem) processItem = (result) => (result ? next() : retf(false));
 				retn(values[index], processItem, keys[index], this);
@@ -117,13 +117,13 @@ class HistoneArray {
 
 	set(value: any, key?: any) {
 
-		var intKey = Utils.$str2num(key);
+		var intKey = Utils.str2num(key);
 
-		if (Utils.$isInteger(intKey) && intKey >= 0) {
+		if (Utils.isInteger(intKey) && intKey >= 0) {
 			this._nextIntKey = Math.max(this._nextIntKey, (key = intKey) + 1);
 		}
 
-		else if (Utils.$isUndefined(key)) {
+		else if (Utils.isUndefined(key)) {
 			key = this._nextIntKey++;
 		}
 
@@ -139,7 +139,7 @@ class HistoneArray {
 			keys = this.getKeys(),
 			values = this.getValues();
 
-		Utils.$for(function (iterator, iteration) {
+		Utils.forAsync((iterator, iteration) => {
 
 			if (iterator) ret(iterator, values[iteration], keys[iteration], iteration, last);
 			else ret();
