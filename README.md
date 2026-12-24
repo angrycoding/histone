@@ -1,22 +1,29 @@
-# Histone - cross-platform template engine&nbsp;&nbsp;[![npm version](https://badge.fury.io/js/histone.svg)](https://npmjs.org/package/histone)
+# Histone: async template engine for JavaScript and TypeScript
 
-[![NPM](https://nodei.co/npm/histone.png?downloads=true&stars=true&downloadRank=true)](https://nodei.co/npm/histone/)
+**Histone is a template engine for Node.js and browsers. It renders HTML, e-mails, configs or any other text, and waits for asynchronous data right inside the template.**
 
-- [Documentation](docs/README.md)
-- [Built-in methods](docs/language/Built-in-methods.md)
-- [JavaScript API](docs/README.md#javascript-api)
+[![npm version](https://badge.fury.io/js/histone.svg)](https://npmjs.org/package/histone) [![CI](https://github.com/angrycoding/histone/actions/workflows/ci.yml/badge.svg)](https://github.com/angrycoding/histone/actions/workflows/ci.yml)
+
+- **Asynchronous.** Any method can return a promise, there is no `await` in the template: `{{loadJSON('user.json').name}}`.
+- **A real language.** Variables, loops, conditions, macros with closures, regular expressions, dates, and [about 100 built-in methods](docs/language/Built-in-methods.md).
+- **Extensible.** Add your own methods and data types with [one function](docs/api/Histone.register.md).
+- **Returns data, not only text.** A template can return arrays, objects, dates or functions.
+- **Precompiled templates.** Convert templates to JSON at build time and skip the parser in production.
+- **Small.** One ES module without dependencies, TypeScript declarations are included.
+
+[Documentation](docs/README.md) · [Built-in methods](docs/language/Built-in-methods.md) · [JavaScript API](docs/README.md#javascript-api) · [Support the project](#support-the-project)
 
 ### Installation
 
 ```bash
-npm install histone
+yarn add histone
 ```
-
-Histone is an ES module without runtime dependencies, it works in Node.js® and in the web - browsers. TypeScript declarations are included.
 
 ```javascript
 import Histone from 'histone';
-console.info(await Histone('2 x 2 = {{2 * 2}}').render()); // 2 x 2 = 4
+
+const template = Histone('{{for user in this}}{{user.name->toUpperCase}} {{/for}}');
+console.info(await template.render([{ name: 'Ann' }, { name: 'Bob' }])); // ANN BOB
 ```
 
 ### Things to know
@@ -62,23 +69,23 @@ Callbacks are replaced with promises:
 ```bash
 git clone https://github.com/angrycoding/histone.git
 cd histone
-npm install
-npm run typecheck
-npm run build
-npm test
+yarn install
+yarn typecheck
+yarn build
+yarn test
 ```
 
 Tests run against the bundle, so build it first. To test another bundle or to run a single suite:
 
 ```bash
-npm test -- --histone=path/to/Histone.js
-npm test -- --suite=test/tests/regressions.js
+yarn test --histone=path/to/Histone.js
+yarn test --suite=test/tests/regressions.js
 ```
 
 ### Custom build
 
 ```bash
-npx tsx build/build.ts --lang=./i18n/en.js --defaultLang=en --target=./MyHistone.js
+yarn tsx build/build.ts --lang=./i18n/en.js --defaultLang=en --target=./MyHistone.js
 ```
 
 * **--lang=_PATH_** - language file to include, can be used several times (see i18n folder for example)
@@ -778,3 +785,16 @@ If you need string, set **Histone.R_STRING** as desired result type:
 // result always string
 console.info(await Histone.require('test.tpl', Histone.R_STRING));
 ```
+
+### Support the project
+
+If Histone is useful to you, a star helps other people find it. You can also [sponsor me on GitHub](https://github.com/sponsors/angrycoding) ❤️ or donate in crypto:
+
+| Coin     | Network           | Address                                            |
+| -------- | ----------------- | -------------------------------------------------- |
+| **BTC**  | Bitcoin           | `bc1q9yqu9c3txnsc7jm485lpyn5a4fmjwz7p4ay8s8`       |
+| **ETH**  | Ethereum          | `0xdaA3D5D388A0E92FfaA76B72597F33e9D38E5783`       |
+| **USDT** | Ethereum (ERC-20) | `0xdaA3D5D388A0E92FfaA76B72597F33e9D38E5783`       |
+| **USDT** | TON               | `UQDQR5ZmeVGIUFZB0KB3BXJMso9G4ffAJt0zylQegt4F-cC1` |
+
+> ⚠️ Send each coin **only on the network listed**, or the funds may be lost. Please don't send NFTs.

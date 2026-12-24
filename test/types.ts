@@ -1,4 +1,4 @@
-// checked by "npm run typecheck", never executed
+// checked by "yarn typecheck", never executed
 import Histone from '../Histone';
 
 const template: Histone.Template = Histone('{{this.name}}', 'http://localhost/');

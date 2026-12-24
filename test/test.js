@@ -18,7 +18,7 @@ const histonePath = (
 );
 
 if (!existsSync(histonePath)) {
-	console.error(`${histonePath} not found, run "npm run build" first`);
+	console.error(`${histonePath} not found, run "yarn build" first`);
 	process.exit(1);
 }
 

@@ -1,5 +1,7 @@
 # Histone documentation
 
+Reference of the [Histone](../README.md) template engine for JavaScript and TypeScript: template language, built-in methods and JavaScript API.
+
 ## Template language
 
 ### Data types
