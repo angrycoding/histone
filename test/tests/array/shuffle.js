@@ -1,7 +1,7 @@
 export default [
 	`{{return []->shuffle->toJSON = "[]"}}`,
 	`{{return [1]->shuffle->toJSON = "[1]"}}`,
-	`{{return range(5)->shuffle->toJSON != range(5)->toJSON}}`,
+	`{{return range(50)->shuffle->toJSON != range(50)->toJSON}}`,
 	`
 		{{var result = range(5)->shuffle->toJSON}}
 		{{return result->startsWith('[') && result->endsWith(']')}}
