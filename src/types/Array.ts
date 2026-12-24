@@ -1,40 +1,24 @@
 import RTTI from '../RTTI';
-import Utils from '../Utils';
 import Constants from '../Constants';
 
 const
 	HistoneArray = RTTI.$Array,
 	HistoneMacro = RTTI.$Macro,
+	Result = RTTI.$Result,
 	BasePrototype = RTTI.$Base.prototype,
 	ArrayPrototype = HistoneArray.prototype;
 
-const mergeSort = (arr, sorter, ret) => {
-	const length = arr.length;
-	if (length < 2) return ret(arr);
-	const middle = Math.floor(length / 2);
-	mergeSort(arr.slice(0, middle), sorter, (left) => {
-		mergeSort(arr.slice(middle, length), sorter, (right) => {
-			merge(left, right, sorter, ret);
-		});
-	});
-}
-
-const merge = (left, right, sorter, ret) => {
-	let processCompare;
+const mergeSort = async (items: any[], isGreater: (left: any, right: any) => boolean | Promise<boolean>): Promise<any[]> => {
+	if (items.length < 2) return items;
+	const middle = Math.floor(items.length / 2);
+	const left = await mergeSort(items.slice(0, middle), isGreater);
+	const right = await mergeSort(items.slice(middle), isGreater);
 	const result: any[] = [];
-	Utils.forAsync((iterator) => {
-		if (!left.length || !right.length) {
-			Array.prototype.push.apply(result, left);
-			Array.prototype.push.apply(result, right);
-			ret(result);
-		} else sorter(left[0], right[0], processCompare || (
-			processCompare = (comparison) => {
-				result.push(comparison ? right.shift() : left.shift());
-				iterator();
-			}
-		));
-	});
-}
+	let l = 0, r = 0;
+	while (l < left.length && r < right.length)
+		result.push(await isGreater(left[l], right[r]) ? right[r++] : left[l++]);
+	return result.concat(left.slice(l), right.slice(r));
+};
 
 RTTI.$register(BasePrototype, 'isArray', false);
 RTTI.$register(BasePrototype, 'toArray', (self) => {
@@ -102,99 +86,88 @@ RTTI.$register(ArrayPrototype, 'chunk', (self, args) => {
 	return result;
 });
 
-RTTI.$register(ArrayPrototype, 'some', (self, args, scope, ret) => {
-	var processItem, filter = args.shift(), resultState = Constants.RTTI_V_CLEAN;
-	if (!(filter instanceof HistoneMacro)) return ret(false, resultState);
-	self.some((value, ret, key) => {
-		if (!processItem) processItem = (value, state) => (resultState |= state, ret(RTTI.$toBoolean(value)));
-		filter.call(args.concat(value, key, self), scope, processItem);
-	}, (result) => ret(result, resultState));
+RTTI.$register(ArrayPrototype, 'some', async (self, args, scope) => {
+	const macro = args.shift();
+	if (!(macro instanceof HistoneMacro)) return false;
+	const keys = self.getKeys(), values = self.getValues();
+	let resultState = Constants.RTTI_V_CLEAN;
+	for (let c = 0; c < values.length; c++) {
+		const { value, state } = await macro.call([...args, values[c], keys[c], self], scope);
+		resultState |= state;
+		if (RTTI.$toBoolean(value)) return new Result(true, resultState);
+	}
+	return new Result(false, resultState);
 });
 
-RTTI.$register(ArrayPrototype, 'every', (self, args, scope, ret) => {
-	var processItem, filter = args.shift(), resultState = Constants.RTTI_V_CLEAN;
-	if (!(filter instanceof HistoneMacro)) return ret(false, resultState);
-	self.every((value, ret, key) => {
-		if (!processItem) processItem = (value, state) => (resultState |= state, ret(RTTI.$toBoolean(value)));
-		filter.call(args.concat(value, key, self), scope, processItem);
-	}, (result) => ret(result, resultState));
+RTTI.$register(ArrayPrototype, 'every', async (self, args, scope) => {
+	const macro = args.shift();
+	if (!(macro instanceof HistoneMacro)) return false;
+	const keys = self.getKeys(), values = self.getValues();
+	let resultState = Constants.RTTI_V_CLEAN;
+	for (let c = 0; c < values.length; c++) {
+		const { value, state } = await macro.call([...args, values[c], keys[c], self], scope);
+		resultState |= state;
+		if (!RTTI.$toBoolean(value)) return new Result(false, resultState);
+	}
+	return new Result(true, resultState);
 });
 
-RTTI.$register(ArrayPrototype, 'filter', (self, args, scope, ret) => {
-	var processItem, filter = args.shift(), resultState = Constants.RTTI_V_CLEAN;
-	if (!(filter instanceof HistoneMacro)) return ret([], resultState);
-	self.filter((value, ret, key) => {
-		if (!processItem) processItem = (value, state) => (resultState |= state, ret(RTTI.$toBoolean(value)));
-		filter.call(args.concat(value, key, self), scope, processItem);
-	}, (result) => ret(result, resultState));
+RTTI.$register(ArrayPrototype, 'filter', async (self, args, scope) => {
+	const macro = args.shift();
+	if (!(macro instanceof HistoneMacro)) return [];
+	const keys = self.getKeys(), values = self.getValues();
+	const result = new HistoneArray(), isArray = self.isArray();
+	let resultState = Constants.RTTI_V_CLEAN;
+	for (let c = 0; c < values.length; c++) {
+		const { value, state } = await macro.call([...args, values[c], keys[c], self], scope);
+		resultState |= state;
+		if (RTTI.$toBoolean(value)) result.set(values[c], isArray ? undefined : keys[c]);
+	}
+	return new Result(result, resultState);
 });
 
-RTTI.$register(ArrayPrototype, 'map', (self, args, scope, ret) => {
-	var processItem, filter = args.shift(), resultState = Constants.RTTI_V_CLEAN;
-	if (!(filter instanceof HistoneMacro)) return ret(new Array(self.getLength()).fill(undefined));
-	self.map((value, ret, key) => {
-		if (!processItem) processItem = (value, state) => (resultState |= state, ret(value));
-		filter.call(args.concat(value, key, self), scope, processItem);
-	}, (result) => ret(result, resultState));
+RTTI.$register(ArrayPrototype, 'map', async (self, args, scope) => {
+	const macro = args.shift();
+	if (!(macro instanceof HistoneMacro)) return new Array(self.getLength()).fill(undefined);
+	const keys = self.getKeys(), values = self.getValues();
+	const result = new HistoneArray();
+	let resultState = Constants.RTTI_V_CLEAN;
+	for (let c = 0; c < values.length; c++) {
+		const { value, state } = await macro.call([...args, values[c], keys[c], self], scope);
+		resultState |= state;
+		result.set(value, keys[c]);
+	}
+	return new Result(result, resultState);
 });
 
-RTTI.$register(ArrayPrototype, 'group', (self, args, scope, ret) => {
-	var filter = args.shift(), resultState = Constants.RTTI_V_CLEAN;
-	if (!(filter instanceof HistoneMacro)) return ret(self, resultState);
-
-	var processItem, result = new HistoneArray(),
-		keys = self.getKeys(), values = self.getValues();
-
-	Utils.forAsync((iterator, iteration) => {
-
-		if (!iterator) return ret(result, resultState);
-
-		filter.call(
-			args.concat(values[iteration], keys[iteration], self),
-			scope,
-			(value, state) => {
-
-				(
-					result.has(value = RTTI.$toString(value)) ?
-						result.get(value) :
-						result.set(new HistoneArray(), value)
-				).set(values[iteration]);
-
-				resultState |= state;
-				iterator();
-
-			}
-		);
-
-	}, 0, values.length - 1);
+RTTI.$register(ArrayPrototype, 'group', async (self, args, scope) => {
+	const macro = args.shift();
+	if (!(macro instanceof HistoneMacro)) return self;
+	const keys = self.getKeys(), values = self.getValues();
+	const result = new HistoneArray();
+	let resultState = Constants.RTTI_V_CLEAN;
+	for (let c = 0; c < values.length; c++) {
+		const { value, state } = await macro.call([...args, values[c], keys[c], self], scope);
+		resultState |= state;
+		const group = RTTI.$toString(value);
+		if (!result.has(group)) result.set(new HistoneArray(), group);
+		result.get(group).set(values[c]);
+	}
+	return new Result(result, resultState);
 });
 
-RTTI.$register(ArrayPrototype, 'find', (self, args, scope, ret) => {
-
-	var filter = args.shift(), resultState = Constants.RTTI_V_CLEAN;
-	if (!(filter instanceof HistoneMacro)) return ret(undefined, resultState);
-
-	var processItem,
-		keys = self.getKeys(),
-		values = self.getValues(),
-		returnKey = RTTI.$toBoolean(args.shift());
-
-	Utils.forAsync((iterator, iteration) => {
-
-		if (!iterator) return ret(undefined, resultState);
-
-		filter.call(
-			args.concat(values[iteration], keys[iteration], self),
-			scope,
-			(value, state) => {
-				resultState |= state;
-				RTTI.$toBoolean(value) ?
-					ret((returnKey ? keys : values)[iteration], resultState) :
-					iterator();
-			}
-		);
-
-	}, 0, keys.length - 1);
+RTTI.$register(ArrayPrototype, 'find', async (self, args, scope) => {
+	const macro = args.shift();
+	if (!(macro instanceof HistoneMacro)) return undefined;
+	const returnKey = RTTI.$toBoolean(args.shift());
+	const keys = self.getKeys(), values = self.getValues();
+	let resultState = Constants.RTTI_V_CLEAN;
+	for (let c = 0; c < values.length; c++) {
+		const { value, state } = await macro.call([...args, values[c], keys[c], self], scope);
+		resultState |= state;
+		if (RTTI.$toBoolean(value)) return new Result((returnKey ? keys : values)[c], resultState);
+	}
+	return new Result(undefined, resultState);
 });
 
 RTTI.$register(ArrayPrototype, 'slice', (self, args) => {
@@ -257,83 +230,41 @@ RTTI.$register(ArrayPrototype, 'reverse', (self, args) => {
 	return result;
 });
 
-RTTI.$register(ArrayPrototype, 'sort', (self, args, scope, ret) => {
+RTTI.$register(ArrayPrototype, 'sort', async (self, args, scope) => {
 
-	var sorter = args.shift(),
+	const sorter = args.shift(),
 		keys = self.isArray() ? [] : self.getKeys(),
-		resultState = Constants.RTTI_V_CLEAN;
+		items = self.getValues().map((value, index) => ({ key: keys[index], value }));
 
-	if (!(sorter instanceof HistoneMacro)) sorter = null;
+	let resultState = Constants.RTTI_V_CLEAN;
 
-	mergeSort(self.getValues().map((value, index) => {
+	const sorted = await mergeSort(items, sorter instanceof HistoneMacro ? async (left, right) => {
+		const { value, state } = await sorter.call([
+			...args, left.value, right.value, left.key, right.key
+		], scope);
+		resultState |= state;
+		return RTTI.$toBoolean(value);
+	} : (left, right) => RTTI.$toString(left.value) > RTTI.$toString(right.value));
 
-		return {
-			key: keys[index],
-			value: value
-		};
-
-	}), (left, right, ret) => {
-
-		if (sorter) sorter.call(args.concat(
-			left.value, right.value,
-			left.key, right.key
-		), scope, (value, state) => {
-			resultState |= state;
-			ret(RTTI.$toBoolean(value));
-		});
-
-		else ret(
-			RTTI.$toString(left.value) >
-			RTTI.$toString(right.value)
-		);
-
-
-	}, (result) => {
-
-		var resultArray = new HistoneArray;
-
-		while (result.length) {
-			sorter = result.shift();
-			resultArray.set(sorter.value, sorter.key);
-		}
-
-		ret(resultArray, resultState);
-	});
+	const result = new HistoneArray();
+	for (const { key, value } of sorted) result.set(value, key);
+	return new Result(result, resultState);
 });
 
 
 
 
 
-RTTI.$register(ArrayPrototype, 'reduce', (self, args, scope, ret) => {
-	var filter = args.shift();
-	if (!(filter instanceof HistoneMacro)) return ret();
-
-	var offset = 0,
-		keys = self.getKeys(),
-		values = self.getValues(),
-		resultState = Constants.RTTI_V_CLEAN,
-		result = (args.length ? args.shift() : (offset++, values[0]));
-
-	Utils.forAsync((iterator, iteration) => {
-
-		if (!iterator) return ret(result, resultState);
-
-		filter.call(
-			args.concat(result, values[iteration], keys[iteration], self),
-			scope,
-			(value, state) => {
-				resultState |= state;
-				result = value;
-				iterator();
-			}
-		);
-
-
-	}, offset, values.length - 1);
-
+RTTI.$register(ArrayPrototype, 'reduce', async (self, args, scope) => {
+	const macro = args.shift();
+	if (!(macro instanceof HistoneMacro)) return undefined;
+	const keys = self.getKeys(), values = self.getValues();
+	let resultState = Constants.RTTI_V_CLEAN, offset = 0;
+	let result = (args.length ? args.shift() : values[offset++]);
+	for (let c = offset; c < values.length; c++) {
+		const { value, state } = await macro.call([...args, result, values[c], keys[c], self], scope);
+		resultState |= state;
+		result = value;
+	}
+	return new Result(result, resultState);
 });
-
-
-
-

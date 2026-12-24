@@ -1,18 +1,9 @@
 import RTTI from './RTTI';
-import Constants from './Constants';
 import Processor from './Processor';
+import Result from './classes/Result';
+import { parseOptions } from './options';
 
-const
-	RTTI_R = Constants.RTTI_R,
-	RTTI_R_JS = Constants.RTTI_R_JS,
-	RTTI_R_STRING = Constants.RTTI_R_STRING,
-	RTTI_R_HISTONE = Constants.RTTI_R_HISTONE;
-
-const aSorter = (a: any, b: any) => (
-	(a instanceof RTTI_R ? 1 : a instanceof Function ? 2 : 3) -
-	(b instanceof RTTI_R ? 1 : b instanceof Function ? 2 : 3)
-);
-
+const { $convert: convertResult } = RTTI;
 
 class Template {
 
@@ -32,29 +23,17 @@ class Template {
 		return this.templateAST;
 	}
 
-	render(...renderArgs: any[]) {
+	/** Resolves with the result converted to the requested type. */
+	async render(...options: any[]): Promise<any> {
+		return (await this.renderWithState(...options)).value;
+	}
 
-		var ret: any, type: any = RTTI_R_HISTONE,
-			args = renderArgs.sort(aSorter);
-
-
-		if (args[0] instanceof RTTI_R) type = args.shift();
-		if (args[0] instanceof Function) ret = args.shift();
-
-		new Processor(this.baseURI, args[0], args[1])
-			.process(this.templateAST, (result, state) => {
-
-				if (type === RTTI_R_JS)
-					result = RTTI.$toJavaScript(result);
-
-				else if (type === RTTI_R_STRING)
-					result = RTTI.$toString(result);
-
-				if (ret) ret(result, state), ret = undefined; else ret = result;
-			});
-
-		return ret;
-	};
+	/** Same as render, but also tells if the result can be cached. */
+	async renderWithState(...options: any[]): Promise<Result> {
+		const { type, values } = parseOptions(options);
+		const { value, state } = await new Processor(this.baseURI, values[0], values[1]).process(this.templateAST);
+		return new Result(convertResult(value, type), state);
+	}
 }
 
 export default Template;

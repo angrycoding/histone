@@ -24,34 +24,30 @@ export default [
 	`{{return /foo/->test('Football')->toString = "false"}}`,
 	`{{return /foo/i->test('Football')->toString = "true"}}`,
 
-	(Histone, ret) => {
-		Histone('{{return /regexp/i}}').render(function(result, state) {
-			ret(result instanceof RegExp && state === Histone.V_CLEAN && result.ignoreCase);
-		}, Histone.R_JS)
+	async (Histone) => {
+		const { value: result, state } = await Histone('{{return /regexp/i}}').renderWithState(Histone.R_JS);
+		return result instanceof RegExp && state === Histone.V_CLEAN && result.ignoreCase;
 	},
 
-	(Histone, ret) => {
-		Histone('{{return /regexp/m}}').render(function(result, state) {
-			ret(result instanceof RegExp && state === Histone.V_CLEAN && result.multiline);
-		}, Histone.R_JS)
+	async (Histone) => {
+		const { value: result, state } = await Histone('{{return /regexp/m}}').renderWithState(Histone.R_JS);
+		return result instanceof RegExp && state === Histone.V_CLEAN && result.multiline;
 	},
 
-	(Histone, ret) => {
-		Histone('{{return /regexp/g}}').render(function(result, state) {
-			ret(result instanceof RegExp && state === Histone.V_CLEAN && result.global);
-		}, Histone.R_JS)
+	async (Histone) => {
+		const { value: result, state } = await Histone('{{return /regexp/g}}').renderWithState(Histone.R_JS);
+		return result instanceof RegExp && state === Histone.V_CLEAN && result.global;
 	},
 
-	(Histone, ret) => {
-		Histone('{{return /regexp/}}').render(function(result, state) {
-			ret(result instanceof RegExp && state === Histone.V_CLEAN);
-		}, Histone.R_JS)
+	async (Histone) => {
+		const { value: result, state } = await Histone('{{return /regexp/}}').renderWithState(Histone.R_JS);
+		return result instanceof RegExp && state === Histone.V_CLEAN;
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone('{{return /regexp/f}}'); }
-		catch (exception) { return ret(true); }
-		ret(false);
+		catch (exception) { return true; }
+		return false;
 	}
 
 ];

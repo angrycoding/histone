@@ -3,10 +3,17 @@ declare namespace Histone {
 	/** Return type markers, see R_JS, R_HISTONE, R_STRING and R_SELF. */
 	interface ReturnType { }
 
-	type Callback<T = any> = (result: T, state?: number) => void;
+	/** Value together with its state: V_CLEAN, V_DIRTY or V_NORET. */
+	interface Result<T = any> {
+		value: T;
+		state: number;
+	}
 
-	/** Handler with four declared arguments is asynchronous and returns the result using `ret`. */
-	type Method = (self: any, args: any[], scope: any, ret: Callback) => any;
+	/**
+	 * Returns the value, its promise, or `Histone.Result` when the state is only known after the call.
+	 * Conversions (toString, toJSON, toBoolean, toNumber and M_TOJS) must be synchronous.
+	 */
+	type Method = (self: any, args: any[], scope: any) => any;
 
 	interface Prototype { prototype: any; }
 
@@ -33,7 +40,7 @@ declare namespace Histone {
 	interface HistoneMacro {
 		bind(args: any[]): HistoneMacro;
 		clone(): HistoneMacro;
-		call(args: any[], scope: any, ret: Callback): void;
+		call(args: any[], scope?: any): Promise<Result>;
 	}
 
 	interface Template {
@@ -41,10 +48,11 @@ declare namespace Histone {
 		/** Returns parsed template, it can be serialized into JSON and passed back to Histone(). */
 		getAST(): any;
 		/**
-		 * Renders the template. Arguments go in any order: callback, return type,
-		 * and then the value of `this`. The result is also returned if rendering was synchronous.
+		 * Renders the template. Arguments are the value of `this` and the return type, in any order.
 		 */
-		render(...args: any[]): any;
+		render<T = any>(...args: any[]): Promise<T>;
+		/** Same as render, but also returns the state, result with V_DIRTY state must not be cached. */
+		renderWithState<T = any>(...args: any[]): Promise<Result<T>>;
 	}
 
 	/** Thrown by Histone() when the template can't be parsed. */
@@ -60,7 +68,8 @@ declare namespace Histone {
 		data?: any;
 	}
 
-	type ResourceLoader = (uri: string, ret: (result?: any) => void, props: RequestProps) => void;
+	/** Returns contents of the resource or its promise. */
+	type ResourceLoader = (uri: string, props: RequestProps) => any;
 
 	interface Static {
 
@@ -91,7 +100,9 @@ declare namespace Histone {
 
 		register(prototype: any, name: string, value: Method | any, ...options: any[]): boolean;
 		unregister(prototype: any, name: string): boolean;
-		invoke(value: any, method: string | [prototype: any, name: string], ...args: any[]): any;
+		invoke(value: any, method: string | [prototype: any, name: string], ...args: any[]): Promise<any>;
+		/** Throws if the method is asynchronous, use it in toString and other conversions. */
+		invokeSync(value: any, method: string | [prototype: any, name: string], ...args: any[]): any;
 
 		readonly global: HistoneArray;
 		readonly Base: Prototype;
@@ -105,14 +116,15 @@ declare namespace Histone {
 		readonly Date: { new(date?: globalThis.Date, offset?: string): HistoneDate; new(offset: string): HistoneDate; prototype: HistoneDate; };
 		readonly Macro: { new(params?: any[], body?: any, scope?: any): HistoneMacro; prototype: HistoneMacro; };
 		readonly Global: Prototype;
+		readonly Result: { new <T>(value: T, state?: number): Result<T>; };
 
 		setLanguage(language: string): void;
 		setCache(enabled: boolean): void;
 		clearCache(): void;
 		setResourceLoader(loader: ResourceLoader): void;
-		loadText(uri: string, ret: Callback, ...options: any[]): void;
-		loadJSON(uri: string, ret: Callback, ...options: any[]): void;
-		require(uri: string, ret: Callback, ...options: any[]): void;
+		loadText(uri: string, ...options: any[]): Promise<any>;
+		loadJSON(uri: string, ...options: any[]): Promise<any>;
+		require(uri: string, ...options: any[]): Promise<any>;
 	}
 }
 

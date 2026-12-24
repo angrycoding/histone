@@ -1,6 +1,6 @@
 # Histone.Base
 
-Used as parent for all Histone data types, provides fake prototype to be used same way as other prototype objects ([Histone.String](Histone.String.md), [Histone.Array](Histone.Array.md) and so on). In fact it's just function(){}. Used to add / modify virtual methods for all Histone values. Any method that is registered on Histone.Base.prototype is going to be available on any Histone value, unless it's overwritten by the child data type.
+Used as parent for all Histone data types, provides fake prototype to be used same way as other prototype objects ([Histone.String](Histone.String.md), [Histone.Array](Histone.Array.md) and so on). In fact it's just an empty class. Used to add / modify virtual methods for all Histone values. Any method that is registered on Histone.Base.prototype is going to be available on any Histone value, unless it's overwritten by the child data type.
 
 ```javascript
 new Histone.Base();
@@ -19,21 +19,21 @@ Instance of Histone.Base
 ```javascript
 Histone.register(Histone.Base.prototype, 'hello', 'world');
 // world
-console.info(Histone.invoke(undefined, 'hello'));
+console.info(await Histone.invoke(undefined, 'hello'));
 // world
-console.info(Histone.invoke(null, 'hello'));
+console.info(await Histone.invoke(null, 'hello'));
 // world
-console.info(Histone.invoke([1, 2, 3], 'hello'));
+console.info(await Histone.invoke([1, 2, 3], 'hello'));
 // world
-console.info(Histone.invoke(Histone.global, 'hello'));
+console.info(await Histone.invoke(Histone.global, 'hello'));
 // world
-console.info(Histone('{{123->hello}}').render());
+console.info(await Histone('{{123->hello}}').render());
 // world
-console.info(Histone('{{"string"->hello}}').render());
+console.info(await Histone('{{"string"->hello}}').render());
 // world
-console.info(Histone('{{true->hello}}').render());
+console.info(await Histone('{{true->hello}}').render());
 // world
-console.info(Histone('{{getDate->hello}}').render());
+console.info(await Histone('{{getDate->hello}}').render());
 ```
 
 ### Overwrite method registered on Histone.Base.prototype in the child prototype
@@ -44,55 +44,51 @@ Histone.register(Histone.Base.prototype, 'hello', 'foo');
 // overwrite hello for Strings
 Histone.register(Histone.String.prototype, 'hello', 'bar');
 // foo
-console.info(Histone.invoke(null, 'hello'));
+console.info(await Histone.invoke(null, 'hello'));
 // foo
-console.info(Histone('{{true->hello}}').render());
+console.info(await Histone('{{true->hello}}').render());
 // bar
-console.info(Histone.invoke('string', 'hello'));
+console.info(await Histone.invoke('string', 'hello'));
 // bar
-console.info(Histone('{{"string"->hello}}').render());
+console.info(await Histone('{{"string"->hello}}').render());
 ```
 
 ### Extending Histone.Base.prototype explicitly
 
 ```javascript
 // extend Histone.Base
-function MyType(){}
-MyType.prototype = Object.create(Histone.Base.prototype);
-MyType.prototype.constructor = MyType;
+class MyType extends Histone.Base { }
 // register methods
 Histone.register(MyType.prototype, 'toString', '(MyType as string)');
 Histone.register(Histone.Global.prototype, 'getMyType', new MyType);
 // (MyType as string)
-console.info(Histone('{{getMyType}}').render());
+console.info(await Histone('{{getMyType}}').render());
 ```
 
 ### Extending Histone.Base.prototype implicitly
 
 ```javascript
 // extend Histone.Base
-function MyType(){}
-MyType.prototype = Object.create(Histone.Base.prototype);
-MyType.prototype.constructor = MyType;
+class MyType extends Histone.Base { }
 // register methods
 Histone.register(MyType.prototype, 'toString', '(MyType as string)');
 Histone.register(Histone.Global.prototype, 'getMyType', new MyType);
 // (MyType as string)
-console.info(Histone('{{getMyType}}').render());
+console.info(await Histone('{{getMyType}}').render());
 // call virtual method registered on Histone.Base.prototype, result = false
-console.info(Histone('{{getMyType->isString}}').render());
+console.info(await Histone('{{getMyType->isString}}').render());
 ```
 
 ### Extending Histone.Base.prototype explicitly
 
 ```javascript
 // extend Histone.Base
-function MyType(){}
+class MyType { }
 // register methods
 Histone.register(MyType.prototype, 'toString', '(MyType as string)');
 Histone.register(Histone.Global.prototype, 'getMyType', new MyType);
 // (MyType as string)
-console.info(Histone('{{getMyType}}').render());
+console.info(await Histone('{{getMyType}}').render());
 // call virtual method registered on Histone.Base.prototype, result = false
-console.info(Histone('{{getMyType->isString}}').render());
+console.info(await Histone('{{getMyType->isString}}').render());
 ```

@@ -19,11 +19,11 @@ Instance of Histone.Global
 ```javascript
 Histone.register(Histone.Global.prototype, 'hello', 'world');
 // world
-console.info(Histone.invoke(Histone.global, 'hello'));
+console.info(await Histone.invoke(Histone.global, 'hello'));
 // world
-console.info(Histone('{{global->hello}}').render());
+console.info(await Histone('{{global->hello}}').render());
 // world
-console.info(Histone('{{hello}}').render());
+console.info(await Histone('{{hello}}').render());
 // true
 console.info(Histone.global instanceof Histone.Global);
 // true

@@ -6,6 +6,7 @@ import Constants from '../Constants';
 
 const
 	HistoneMacro = RTTI.$Macro,
+	Result = RTTI.$Result,
 	BasePrototype = RTTI.$Base.prototype,
 	StringPrototype = RTTI.$String.prototype,
 	DO_BOTH = 0, DO_START = -1, DO_END = 1;
@@ -119,55 +120,37 @@ RTTI.$register(StringPrototype, 'slice', (self, args) => {
 	return self.substr(start, length);
 });
 
-RTTI.$register(StringPrototype, 'replace', (self, args, scope, ret) => {
+RTTI.$register(StringPrototype, 'replace', async (self, args, scope) => {
 
-	var search = args[0], replace = args[1];
+	let search = args[0];
+	const replace = args[1];
 
-	if (Utils.isString(search))
-		search = new RegExp(Utils.escapeRegExp(search), 'g');
+	if (Utils.isString(search)) search = new RegExp(Utils.escapeRegExp(search), 'g');
+	if (!(search instanceof RegExp)) return self;
+	if (!(replace instanceof HistoneMacro)) return self.replace(search, RTTI.$toString(replace));
 
-	if (search instanceof RegExp) {
+	// own copy: exec() depends on lastIndex
+	const regexp = new RegExp(search.source, search.flags);
+	let match, result = '', lastPos = 0, resultState = Constants.RTTI_V_CLEAN;
 
-		if (replace instanceof HistoneMacro) {
+	while (match = regexp.exec(self)) {
+		const { value, state } = await replace.call([...match], scope);
+		resultState |= state;
+		result += self.slice(lastPos, match.index) + RTTI.$toString(value);
+		lastPos = match.index + match[0].length;
+		// without "g" flag lastIndex never advances
+		if (!regexp.global) break;
+		// step over an empty match, otherwise it will be found again
+		if (!match[0].length) regexp.lastIndex++;
+	}
 
-			// own copy: exec() depends on lastIndex, and without "g" flag it never advances
-			var match, done = false,
-				regexp = new RegExp(search.source, search.flags),
-				result = '', lastPos = 0,
-				resultState = Constants.RTTI_V_CLEAN;
-
-			Utils.forAsync((iterator) => {
-
-				if (match = done ? null : regexp.exec(self)) {
-					if (!regexp.global) done = true;
-					// step over an empty match, otherwise it will be found again
-					else if (!match[0].length) regexp.lastIndex++;
-					if (lastPos < match.index) result += self.slice(lastPos, match.index);
-					lastPos = match.index + match[0].length;
-					replace.call(Array.prototype.slice.call(match), scope, (value, state) => {
-						resultState |= state;
-						result += RTTI.$toString(value);
-						iterator();
-					});
-				}
-
-				else {
-					ret(result + self.slice(lastPos), resultState);
-
-				}
-
-			});
-
-		} else ret(self.replace(search, RTTI.$toString(replace)));
-
-	} else ret(self);
+	return new Result(result + self.slice(lastPos), resultState);
 });
 
-RTTI.$register(StringPrototype, 'eval', (self, args, scope, ret) => {
-	var thisObj = args[0], baseURI = args[1];
-	if (!Utils.isString(baseURI)) baseURI = scope.baseURI;
+RTTI.$register(StringPrototype, 'eval', (self, args, scope) => {
+	const thisObj = args[0], baseURI = (Utils.isString(args[1]) ? args[1] : scope.baseURI);
 	try { self = Parser(self, baseURI); } catch (exception) { }
-	(new Processor(baseURI, thisObj, scope.shadowObj)).process(self, ret);
+	return new Processor(baseURI, thisObj, scope.shadowObj).enter(scope).process(self);
 });
 
 RTTI.$register(StringPrototype, 'reverse', (self) => {

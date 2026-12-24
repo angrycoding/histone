@@ -7,9 +7,9 @@ const
 	BasePrototype = RTTI.$Base.prototype,
 	validMemberName = /^[_$a-zA-Z][_$a-zA-Z0-9]*$/;
 
-function isValidMemberName(name) {
+const isValidMemberName = (name) => {
 	return (Utils.isString(name) && validMemberName.test(name));
-}
+};
 
 RTTI.$register(BasePrototype, 'toJSON', 'null');
 RTTI.$register(BasePrototype, Constants.RTTI_M_TOJS, Constants.RTTI_R_SELF);

@@ -8,485 +8,485 @@ export default [
 	'{{macro foo}}A{{/macro}}{{var bar = foo->toMacro}}{{return bar() = "A"}}',
 	'{{return (=> "A")->toMacro()() = "A"}}',
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}{{/macro}}
 		{{return foo->toBoolean}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo ==> false}}
 		{{return foo->toBoolean}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return [a, b, c]}}
 		{{/macro}}
 		{{return foo->call(1, 2, 3)->join('.') = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return [a, b, c]}}
 		{{/macro}}
 		{{return foo->call([1, 2, 3])->join('.') = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return [a, b, c]}}
 		{{/macro}}
 		{{return foo->call(1, [2, 3])->join('.') = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return [a, b, c]}}
 		{{/macro}}
 		{{return foo->call([1, 2], 3)->join('.') = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => [a, b, c]}}
 		{{return foo->call(1, 2, 3)->join('.') = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => [a, b, c]}}
 		{{return foo->call([1, 2, 3])->join('.') = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => [a, b, c]}}
 		{{return foo->call(1, [2, 3])->join('.') = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => [a, b, c]}}
 		{{return foo->call([1, 2], 3)->join('.') = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return self.arguments->length = 3}}
 		{{/macro}}
 		{{return foo->bind()(1, 2, 3)}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return self.arguments->length = 4}}
 		{{/macro}}
 		{{return foo->bind('X')(1, 2, 3)}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return [a, b, c]}}
 		{{/macro}}
 		{{return foo->bind('X')(1, 2, 3)->join('.') = 'X.1.2'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return [a, b, c]}}
 		{{/macro}}
 		{{return foo->bind('X', 'Y')(1, 2, 3)->join('.') = 'X.Y.1'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return [a, b, c]}}
 		{{/macro}}
 		{{return foo->bind('X')->bind('Y')(1, 2, 3)->join('.') = 'Y.X.1'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => self.arguments->length = 3}}
 		{{return foo->bind()(1, 2, 3)}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => self.arguments->length = 4}}
 		{{return foo->bind('X')(1, 2, 3)}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => [a, b, c]}}
 		{{return foo->bind('X')(1, 2, 3)->join('.') = 'X.1.2'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => [a, b, c]}}
 		{{return foo->bind('X', 'Y')(1, 2, 3)->join('.') = 'X.Y.1'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var foo = (a, b, c) => [a, b, c]}}
 		{{return foo->bind('X')->bind('Y')(1, 2, 3)->join('.') = 'Y.X.1'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var x = [1, 2, 3]}}
 		{{macro foo(a = x)}}
 			{{return a->join('.')}}
 		{{/macro}}
 		{{var a = x, x = [0, 0, 0]}}
 		{{return a->join('.') = '1.2.3' && x->join('.') = '0.0.0' && foo() = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var x = [1, 2, 3]}}
 		{{var foo = (a = x) => a->join('.')}}
 		{{var a = x, x = [0, 0, 0]}}
 		{{return a->join('.') = '1.2.3' && x->join('.') = '0.0.0' && foo() = '1.2.3'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self->isArray}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self->has('callee')}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self->has('arguments')}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self->has('caller')}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self.callee->isMacro}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a)}}
 			{{return a ? a : self.callee(10)}}
 		{{/macro}}
 		{{return foo() = 10}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self.arguments->isArray}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self.arguments->length = 0}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a, b, c)}}
 			{{return self.arguments->length = 0}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a = 0, b = 1, c = 2)}}
 			{{return self.arguments->length = 0}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a = 0, b = 1, c = 2)}}
 			{{return self.arguments->length = 3}}
 		{{/macro}}
 		{{return foo(1, 2, 3)}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo(a = 0, b = 1, c = 2)}}
 			{{return self.arguments->join('.') = '1.2.3'}}
 		{{/macro}}
 		{{return foo(1, 2, 3)}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self.caller->isString}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{macro foo}}
 			{{return self.caller = getBaseURI}}
 		{{/macro}}
 		{{return foo()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self->isArray)()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self->has('callee'))()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self->has('arguments'))()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self->has('caller'))()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self.callee->isMacro)()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (a => a ? a : self.callee(10))() = 10}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self.arguments->isArray)()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self.arguments->length = 0)()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return ((a, b, c) => self.arguments->length = 0)()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return ((a = 0, b = 1, c = 2) => self.arguments->length = 0)()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return ((a = 0, b = 1, c = 2) => self.arguments->length = 3)(1, 2, 3)}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return ((a = 0, b = 1, c = 2) => self.arguments->join('.') = '1.2.3')(1, 2, 3)}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self.caller->isString)()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self.caller = getBaseURI)()}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{return (=> self.caller)() = getBaseURI}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow ==> 10 * 2}}
 		{{return arrow() = 20}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = () => 10 * 2}}
 		{{return arrow() = 20}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = value => value}}
 		{{return arrow()->isUndefined}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = value => value}}
 		{{return arrow(3) = 3}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = (a) => a}}
 		{{return arrow('x') = 'x'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = (a, b) => [a, b]->join('.')}}
 		{{return arrow('x', 'y') = 'x.y'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = (x = 10, y = 20) => x * y}}
 		{{return arrow() = 200}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = (x = 10, y = 20) => x * y}}
 		{{return arrow(3) = 60}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = (x = 10, y = 20) => x * y}}
 		{{return arrow(3, undefined) = 60}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = (x = 10, y = 20) => x * y}}
 		{{return arrow(3, 3) = 9}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var arrow = (x = 10, y = 20) => x * y}}
 		{{return arrow(undefined, 3) = 30}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var f = '.', arrow = (x = 10, y = 20) => {{
 			{{return [x, y]->join(f)}}
 		}}}}
 		{{return arrow('A', 'B') = 'A.B'}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{macro foo}} {{break}} {{/macro}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{for in []}} {{macro foo}} {{break}} {{/macro}} {{/for}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{for in [] as label}} {{macro foo}} {{break label}} {{/macro}} {{/for}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{macro foo}} {{continue}} {{/macro}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{for in []}} {{macro foo}} {{continue}} {{/macro}} {{/for}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{for in [] as label}} {{macro foo}} {{continue label}} {{/macro}} {{/for}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{=> {{ {{break}} }}}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{for in []}} {{=> {{ {{break}} }}}} {{/for}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{for in [] as label}} {{=> {{ {{break label}} }}}} {{/for}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{=> {{ {{continue}} }}}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{for in []}} {{=> {{ {{continue}} }}}} {{/for}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{for in [] as label}} {{=> {{ {{continue label}} }}}} {{/for}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var x = [10]}}
 		{{macro foo}}
 			{{return x}}
 		{{/macro}}
 		{{var a = x, x = [20]}}
 		{{return a[0] = 10 && x[0] = 20 && foo()[0] = 10}}
-	`).render(ret),
+	`).render(),
 
-	(Histone, ret) => Histone(`
+	(Histone) => Histone(`
 		{{var x = [10]}}
 		{{var foo ==> x}}
 		{{var a = x, x = [20]}}
 		{{return a[0] = 10 && x[0] = 20 && foo()[0] = 10}}
-	`).render(ret),
+	`).render(),
 
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{macro`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{macro a`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{macro a}}bla-bla`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{macro a(f,}}{{/macro}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{macro a(f}}{{/macro}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{macro a(dup, dup)}}{{/macro}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var a()}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var a(f,) => 10}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var a(f => 10}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var a(dup, dup) => 10}}`).render() }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
 	'{{return (=> 10)() = 10}}',

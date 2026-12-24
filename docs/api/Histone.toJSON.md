@@ -1,6 +1,6 @@
 # Histone.toJSON
 
-Calls previously registered virtual toJSON method on the value's type. This method is synchronous, i. e. it's not required to pass a callback function to process it's result. Provides more convenient way of calling virtual toJSON method, rather than using [Histone.invoke](Histone.invoke.md).
+Calls previously registered virtual toJSON method on the value's type. This method is synchronous, i. e. it returns the result itself, not a promise. Provides more convenient way of calling virtual toJSON method, rather than using [Histone.invoke](Histone.invoke.md).
 
 ```javascript
 Histone.toJSON([value]);
@@ -41,5 +41,5 @@ console.info(Histone.toJSON([1, 2, 3, 4]));
 
 ```javascript
 // {"foo":"bar"}
-console.info(Histone.invoke({foo: 'bar'}, 'toJSON'));
+console.info(await Histone.invoke({foo: 'bar'}, 'toJSON'));
 ```

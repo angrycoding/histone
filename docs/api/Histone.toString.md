@@ -1,6 +1,6 @@
 # Histone.toString
 
-Calls previously registered virtual toString method on the value's type. This method is synchronous, i. e. it's not required to pass a callback function to process it's result. Provides more convenient way of calling virtual toString method, rather than using [Histone.invoke](Histone.invoke.md).
+Calls previously registered virtual toString method on the value's type. This method is synchronous, i. e. it returns the result itself, not a promise. Provides more convenient way of calling virtual toString method, rather than using [Histone.invoke](Histone.invoke.md).
 
 ```javascript
 Histone.toString([value]);
@@ -33,5 +33,5 @@ console.info(Histone.toString([1, 2, 3, 4]));
 
 ```javascript
 // 1 2 3 4
-console.info(Histone.invoke([1, 2, 3, 4], 'toString'));
+console.info(await Histone.invoke([1, 2, 3, 4], 'toString'));
 ```

@@ -127,6 +127,10 @@ Converts it's argument into a JavaScript String, calls previously registered toS
 
 Converts it's argument into a JavaScript Number, calls previously registered toNumber method internally. Provides more convenient way of doing the same thing, rather than using [Histone.invoke](Histone.invoke.md).
 
+**[Histone.invokeSync](Histone.invokeSync.md)**
+
+Same as [Histone.invoke](Histone.invoke.md), but returns the result itself, not a promise.
+
 **[Histone.toBoolean](Histone.toBoolean.md)**
 
 Converts it's argument into a JavaScript Boolean, calls previously registered toBoolean method internally. Provides more convenient way of doing the same thing, rather than using [Histone.invoke](Histone.invoke.md).
@@ -141,15 +145,15 @@ Converts it's argument into a Histone value. If the value is previously register
 
 **[Histone.loadText](Histone.loadText.md)**
 
-Loads text file using resource loader, previously specified using [Histone.setResourceLoader](Histone.setResourceLoader.md) asynchronously.
+Loads text file using resource loader, previously specified using [Histone.setResourceLoader](Histone.setResourceLoader.md). Returns a promise.
 
 **[Histone.loadJSON](Histone.loadJSON.md)**
 
-Loads JSON file using resource loader, previously specified using [Histone.setResourceLoader](Histone.setResourceLoader.md) asynchronously.
+Loads JSON file using resource loader, previously specified using [Histone.setResourceLoader](Histone.setResourceLoader.md). Returns a promise.
 
 **[Histone.require](Histone.require.md)**
 
-Loads and processes the template file using resource loader specified using [Histone.setResourceLoader](Histone.setResourceLoader.md) asynchronously.
+Loads and processes the template file using resource loader specified using [Histone.setResourceLoader](Histone.setResourceLoader.md). Returns a promise.
 
 **[Histone.register](Histone.register.md)**
 

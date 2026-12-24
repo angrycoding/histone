@@ -16,7 +16,7 @@ Histone is an ES module without runtime dependencies, it works in Node.js® and 
 
 ```javascript
 import Histone from 'histone';
-console.info(Histone('2 x 2 = {{2 * 2}}').render()); // 2 x 2 = 4
+console.info(await Histone('2 x 2 = {{2 * 2}}').render()); // 2 x 2 = 4
 ```
 
 ### Things to know
@@ -25,6 +25,28 @@ console.info(Histone('2 x 2 = {{2 * 2}}').render()); // 2 x 2 = 4
 * **Strings are compared by length** when you use `<`, `>`, `<=` and `>=`: `'b' < 'aa'` is true. Operators `=` and `!=` compare the contents.
 * **Syntax errors are thrown** by `Histone(template)` as `Error` with `name` equal to `HistoneSyntaxError`, and with `baseURI` and `lineNumber` properties.
 * **Default language is English**, use `Histone.setLanguage('ru')` to switch to Russian.
+
+### Upgrading from version 5
+
+Callbacks are replaced with promises:
+
+| Version 5 | Version 6 |
+|---|---|
+| `template.render(result => { ... }, thisObj)` | `const result = await template.render(thisObj)` |
+| `const result = template.render()` | `const result = await template.render()` |
+| `template.render((result, state) => { ... })` | `const { value, state } = await template.renderWithState()` |
+| `Histone.invoke(value, 'method', result => { ... })` | `const result = await Histone.invoke(value, 'method')` |
+| `const result = Histone.invoke(value, 'method')` | `await Histone.invoke(value, 'method')` or `Histone.invokeSync(value, 'method')` |
+| `Histone.loadText(uri, result => { ... })`, same for `loadJSON` and `require` | `const result = await Histone.loadText(uri)` |
+| `(self, args, scope, ret) => ret(value)` in `Histone.register` | `async (self, args, scope) => value` |
+| `ret(value, Histone.V_DIRTY)` | `return new Histone.Result(value, Histone.V_DIRTY)` |
+| `Histone.setResourceLoader((uri, ret, props) => ret(text))` | `Histone.setResourceLoader(async (uri, props) => text)` |
+| `macro.call(args, scope, ret)` | `const { value, state } = await macro.call(args, scope)` |
+
+* Macro converted to JavaScript function returns a promise.
+* Passing a callback the old way is an error, it's not silently ignored.
+* Errors thrown by methods and by the resource loader reject the promise returned by `render`.
+* `Histone.Array` has no methods `filter`, `some`, `every` and `forEachAsync`, use `getValues` and `getKeys`.
 
 ### Upgrading from version 4
 
@@ -69,139 +91,116 @@ When you connect Histone to your project (no matter if it's Node.js® or browser
 
 ```javascript
 import Histone from 'histone';
-Histone('2 x 2 = {{2 * 2}}').render(function(result) {
-    console.info(result);
-});
+console.info(await Histone('2 x 2 = {{2 * 2}}').render());
 ```
 
 of course soon or late you'll want to load template from the file, in this case you'll have to set up resource loader which will be responsible for loading templates:
 
 ```javascript
-import FS from 'fs';
+import FS from 'fs/promises';
 import Histone from 'histone';
 
-Histone.setResourceLoader(function(uri, ret) {
+Histone.setResourceLoader((uri) => {
     console.info('[ LOADING ]', uri);
-    FS.readFile(uri, 'utf8', function(error, result) {
-        ret(result);
-    });
+    return FS.readFile(uri, 'utf8');
 });
 
-Histone('{{loadText("test.txt")}}').render(function(result) {
-    console.info(result);
-});
+console.info(await Histone('{{loadText("test.txt")}}').render());
 ```
+
+Loader returns contents of the resource or its promise. If the promise is rejected, rendering is rejected with the same error, and the next request for the same resource calls the loader again.
 
 ### Returning and passing raw JavaScript values from and to the template
 
 Most of the time you'll use Histone for text generation, but sometimes it's necessary for the template to return some raw JavaScript value, pass **Histone.R_JS** to convert the result from internal Histone data types into JavaScript data types:
 
 ```javascript
-Histone('{{return /regexp/ig}}').render(function(result) {
-    // Histone RegExp automatically converted into JavaScript RegExp
-    console.info(result instanceof RegExp);
-}, Histone.R_JS);
+const result = await Histone('{{return /regexp/ig}}').render(Histone.R_JS);
+// Histone RegExp automatically converted into JavaScript RegExp
+console.info(result instanceof RegExp);
 ```
 
 Same way you can pass any previously registered JavaScript object to the template's context:
 
 ```javascript
-Histone('{{return this->isRegExp}}').render(function(result) {
-    // JavaScript RegExp automatically converted into Histone RegExp
-    // then Histone Boolean automatically converted into JavaScript Boolean
-    console.info(result, typeof result === 'boolean');
-}, /regexp/ig);
+const result = await Histone('{{return this->isRegExp}}').render(/regexp/ig);
+// JavaScript RegExp automatically converted into Histone RegExp
+// then Histone Boolean automatically converted into JavaScript Boolean
+console.info(result, typeof result === 'boolean');
 ```
 
 This trick works with any data type recognized by Histone, i. e. [Histone.Undefined](docs/api/Histone.Undefined.md) <-> JavaScript undefined, [Histone.Null](docs/api/Histone.Null.md) <-> JavaScript null and so on. [Histone.Array](docs/api/Histone.Array.md) will be converted into JavaScript Array or JavaScript Object, depends on the array contents:
 
 ```javascript
 // return Array
-Histone('{{return [1, 2]}}').render(function(result) {
-    // JavaScript Array
-    console.info(result instanceof Array);
-}, Histone.R_JS);
+// JavaScript Array
+console.info((await Histone('{{return [1, 2]}}').render(Histone.R_JS)) instanceof Array);
 
 // return Object
-Histone('{{return [foo: 1, bar: 2]}}').render(function(result) {
-    // JavaScript Object
-    console.info(result instanceof Object);
-}, Histone.R_JS);
+// JavaScript Object
+console.info((await Histone('{{return [foo: 1, bar: 2]}}').render(Histone.R_JS)) instanceof Object);
 ```
 
 [Histone.Date](docs/api/Histone.Date.md) will be converted into JavaScript date, and vice versa:
 
 ```javascript
 // return JavaScript Date
-Histone('{{return getDate}}').render(function(result) {
-    // JavaScript Date
-    console.info(result instanceof Date);
-}, Histone.R_JS);
+// JavaScript Date
+console.info((await Histone('{{return getDate}}').render(Histone.R_JS)) instanceof Date);
 
 // JavaScript Date will be automatically converted into HistoneDate
-Histone('{{this->isDate}}').render(function(result) {
-    // true
-    console.info(result);
-}, new Date);
+// true
+console.info(await Histone('{{this->isDate}}').render(new Date));
 ```
 
-[Histone.Macro](docs/api/Histone.Macro.md) will be converted into JavaScript function, but JavaScript function will never be converted into [Histone.Macro](docs/api/Histone.Macro.md) when passed as template's context:
+[Histone.Macro](docs/api/Histone.Macro.md) will be converted into JavaScript function that returns a promise:
 
 ```javascript
 // return Function
-Histone('{{return => 2 * 2}}').render(function(result) {
-    // JavaScript Function
-    console.info(result instanceof Function, result());
-}, Histone.R_JS);
-
-// JavaScript function will never be converted into HistoneMacro
-Histone('{{return this->isMacro}}').render(function(result) {
-    // false
-    console.info(result);
-}, function(){});
+const result = await Histone('{{return => 2 * 2}}').render(Histone.R_JS);
+// JavaScript Function
+console.info(result instanceof Function, await result());
 ```
+
+It doesn't work in the opposite direction: JavaScript function can't be passed as template's context, use [Histone.register](docs/api/Histone.register.md) to call JavaScript from the template.
 
 #### Managing return type produced by render
 
 By default the result keeps its internal Histone data type, you can convert it yourself using [Histone.toJavaScript](docs/api/Histone.toJavaScript.md):
 
 ```javascript
-Histone('{{return [1, 2, 3]}}').render(function(result) {
-    // true
-    console.info(result instanceof Histone.Array);
-    // convert Histone.Array into JavaScript Array
-    result = Histone.toJavaScript(result);
-    // true
-    console.info(result instanceof Array);
-});
+let result = await Histone('{{return [1, 2, 3]}}').render();
+// true
+console.info(result instanceof Histone.Array);
+// convert Histone.Array into JavaScript Array
+result = Histone.toJavaScript(result);
+// true
+console.info(result instanceof Array);
 ```
 
 or you can specify return type explicitly:
 
 ```javascript
-Histone('{{return [1, 2, 3]}}').render(function(result) {
-    // true
-    console.info(result instanceof Array);
-}, Histone.R_JS);
+const result = await Histone('{{return [1, 2, 3]}}').render(Histone.R_JS);
+// true
+console.info(result instanceof Array);
 ```
 
 Sometimes it's required to have string as a result of template rendering (for example you use rendering result as a server response in the web - application), obviously you can check and convert result yourself:
 
 ```javascript
-Histone('{{return [1, 2, 3]}}').render(function(result) {
-    // check and convert result if it's not a string
-    if (typeof result !== 'string') result = Histone.toString(result);
-    // ...
-});
+let result = await Histone('{{return [1, 2, 3]}}').render();
+// check and convert result if it's not a string
+if (typeof result !== 'string') result = Histone.toString(result);
+// ...
 ```
 
 or you can specify explicit stringification:
 
 ```javascript
-Histone('{{return [1, 2, 3]}}').render(function(result) {
-    // string
-    console.info(typeof result);
-}, Histone.R_STRING);
+const result = await Histone('{{return [1, 2, 3]}}').render(Histone.R_STRING);
+// string
+console.info(typeof result);
 ```
 
 ### Extending template runtime
@@ -232,14 +231,12 @@ Here are couple of simple examples that will give you some understading:
 import Histone from 'histone';
 
 // create global method
-Histone.register(Histone.Global.prototype, 'hello', function(self, args) {
+Histone.register(Histone.Global.prototype, 'hello', (self, args) => {
     return 'Hello ' + args[0] + '!';
 });
 
 // test our brand new method
-Histone('{{hello("world")}}').render(function(result) {
-    console.info(result);
-});
+console.info(await Histone('{{hello("world")}}').render());
 ```
 
 Same thing goes for any other valid Histone data type, i. e. you can introduce new methods for Strings, Numbers, Arrays and so on, the idea is that if you miss something you just add it yourself:
@@ -248,14 +245,12 @@ Same thing goes for any other valid Histone data type, i. e. you can introduce n
 import Histone from 'histone';
 
 // create global method
-Histone.register(Histone.String.prototype, 'doSomethingWeird', function(self) {
+Histone.register(Histone.String.prototype, 'doSomethingWeird', (self) => {
     return self.split('').sort().join('');
 });
 
 // test our brand new method
-Histone('{{"bla-bla"->doSomethingWeird}}').render(function(result) {
-    console.info(result);
-});
+console.info(await Histone('{{"bla-bla"->doSomethingWeird}}').render());
 ```
 
 Third argument to [Histone.register](docs/api/Histone.register.md) not necessary should be a function, it can be anything recognized by Histone, automatic conversion will be applied if needed:
@@ -270,16 +265,12 @@ Histone.register(Histone.Global.prototype, 'myStringMethod', 'myStringValue');
 Histone.register(Histone.Global.prototype, 'myArrayMethod', [1, 2, 3]);
 
 // test it
-Histone('{{myStringMethod}}').render(function(result) {
-    // myStringValue
-    console.info(result);
-});
+// myStringValue
+console.info(await Histone('{{myStringMethod}}').render());
 
 // test it
-Histone('{{myArrayMethod->toJSON}}').render(function(result) {
-    // [1,2,3]
-    console.info(result);
-});
+// [1,2,3]
+console.info(await Histone('{{myArrayMethod->toJSON}}').render());
 ```
 
 #### Returning self value
@@ -289,11 +280,11 @@ In some situations it's required for the method to return the value itself, usua
 ```javascript
 import Histone from 'histone';
 // register String method which returns string itself
-Histone.register(Histone.String.prototype, 'getSelf', function(self) {
+Histone.register(Histone.String.prototype, 'getSelf', (self) => {
     return self;
 });
 // myString
-console.info(Histone.invoke('myString', 'getSelf'));
+console.info(await Histone.invoke('myString', 'getSelf'));
 ```
 
 This looks a bit stupid to create a whole function which does nothing but returning it's first argument. If you care about such things, use [Histone.R_SELF](docs/api/Histone.register.md#using-histoner_self-to-specify-that-method-returns-the-value-itself) instead of function in such situations:
@@ -303,7 +294,7 @@ import Histone from 'histone';
 // register String method which returns string itself
 Histone.register(Histone.String.prototype, 'getSelf', Histone.R_SELF);
 // myString
-console.info(Histone.invoke('myString', 'getSelf'));
+console.info(await Histone.invoke('myString', 'getSelf'));
 ```
 
 #### Handling arguments
@@ -314,36 +305,33 @@ Arguments to the called method are passed as an array in the second argument:
 import Histone from 'histone';
 
 // create global method
-Histone.register(Histone.Global.prototype, 'getArgsCount', function(self, args) {
+Histone.register(Histone.Global.prototype, 'getArgsCount', (self, args) => {
     return args.length;
 });
 
 // test it
-Histone('{{getArgsCount(1, 2, 3)}}').render(function(result) {
-    // 3
-    console.info(result);
-});
+// 3
+console.info(await Histone('{{getArgsCount(1, 2, 3)}}').render());
 ```
 
 #### Asynchronous methods
 
-In order to support asynchronous processing, just define method handler as a function with at least 4 arguments:
+Method handler can be an async function, or any function that returns a promise:
 
 ```javascript
 import Histone from 'histone';
 
 // method that waits 1 second and returns string
-Histone.register(Histone.Global.prototype, 'myDelay', function(self, args, scope, ret) {
-    setTimeout(function() {
-       ret('WAITED 1000ms');
-    }, 1000);
+Histone.register(Histone.Global.prototype, 'myDelay', async () => {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return 'WAITED 1000ms';
 });
 
-Histone('{{myDelay}}').render(function(result) {
-    // WAITED 1000ms
-    console.info(result);
-});
+// WAITED 1000ms
+console.info(await Histone('{{myDelay}}').render());
 ```
+
+If the handler throws an error or its promise is rejected, rendering is rejected with the same error. Conversion methods (toString, toJSON, toBoolean, toNumber and Histone.M_TOJS) are the exception: they must return the value itself, not a promise.
 
 #### Introducing new data types
 
@@ -353,20 +341,18 @@ Native JavaScript classes can also be easily introduced to Histone, let's create
 import Histone from 'histone';
 
 // create global method which returns Date instance
-Histone.register(Histone.Global.prototype, 'getMyDate', function() {
+Histone.register(Histone.Global.prototype, 'getMyDate', () => {
     return new Date;
 });
 
 // we have to register at least one method for the Date.prototype, so Histone can recognize it
-Histone.register(Date.prototype, 'toString', function(self) {
+Histone.register(Date.prototype, 'toString', (self) => {
     // self refers to the Date instance here
     return self.toString();
 });
 
 // test our Date wrapper
-Histone('now is {{getMyDate}}').render(function(result) {
-    console.info(result);
-});
+console.info(await Histone('now is {{getMyDate}}').render());
 ```
 
 #### Returning values from the templates
@@ -377,20 +363,19 @@ Once we've registered the type, we can return it from the template:
 import Histone from 'histone';
 
 // create global method which returns Date instance
-Histone.register(Histone.Global.prototype, 'getMyDate', function() {
+Histone.register(Histone.Global.prototype, 'getMyDate', () => {
     return new Date;
 });
 
 // we have to register at least one method for the Date.prototype, so Histone can recognize it
-Histone.register(Date.prototype, 'toString', function(self) {
+Histone.register(Date.prototype, 'toString', (self) => {
     // self refers to the Date instance here
     return self.toString();
 });
 
 // test our Date wrapper
-Histone('{{return getMyDate}}').render(function(result) {
-    console.info(result instanceof Date);
-});
+const result = await Histone('{{return getMyDate}}').render();
+console.info(result instanceof Date);
 ```
 
 #### Handling internal Histone data types
@@ -401,15 +386,13 @@ Note that when you extending Histone, your method handlers will have to deal wit
 import Histone from 'histone';
 
 // create global method which returns true if it's argument is an array
-Histone.register(Histone.Global.prototype, 'myIsArray', function(self, args) {
+Histone.register(Histone.Global.prototype, 'myIsArray', (self, args) => {
     // note that first argument here is not JavaScript Array
     return (args[0] instanceof Histone.Array);
 });
 
-Histone('{{myIsArray([1, 2, 3])}}').render(function(result) {
-    // true
-    console.info(result);
-});
+// true
+console.info(await Histone('{{myIsArray([1, 2, 3])}}').render());
 ```
 
 If you don't care about internal Histone type, you can easily convert the value you receive in your method handler into native JavaScript value:
@@ -418,16 +401,14 @@ If you don't care about internal Histone type, you can easily convert the value 
 import Histone from 'histone';
 
 // create global method which returns true if it's argument is an array
-Histone.register(Histone.Global.prototype, 'myIsArray', function(self, args) {
+Histone.register(Histone.Global.prototype, 'myIsArray', (self, args) => {
     var arg = Histone.toJavaScript(args[0]);
     // note that first argument here is not JavaScript Array
     return (arg instanceof Array);
 });
 
-Histone('{{myIsArray([1, 2, 3])}}').render(function(result) {
-    // true
-    console.info(result);
-});
+// true
+console.info(await Histone('{{myIsArray([1, 2, 3])}}').render());
 ```
 
 Second possibility is to explicitly specify desired argument type when registering method:
@@ -436,14 +417,14 @@ Second possibility is to explicitly specify desired argument type when registeri
 import Histone from 'histone';
 
 // create global method which returns true if it's argument is a JavaScript Date
-Histone.register(Histone.Global.prototype, 'myIsDate', function(self, args) {
+Histone.register(Histone.Global.prototype, 'myIsDate', (self, args) => {
     return (args[0] instanceof Date);
 }, Histone.R_JS);
 
 // passing JavaScript Date, result = true
-console.info(Histone.invoke(Histone.global, 'myIsDate', new Date));
+console.info(await Histone.invoke(Histone.global, 'myIsDate', new Date));
 // passing Histone Date, result = true
-console.info(Histone.invoke(Histone.global, 'myIsDate', new Histone.Date));
+console.info(await Histone.invoke(Histone.global, 'myIsDate', new Histone.Date));
 ```
 
 Most of Histone data types are simple references to the JavaScript data types, however it's recommended to use Histone.Type instead of it's JavaScript equivalent in order to be compatible with the future releases:
@@ -452,36 +433,33 @@ Most of Histone data types are simple references to the JavaScript data types, h
 import Histone from 'histone';
 
 // create global method which returns true if it's argument is a RegExp
-Histone.register(Histone.Global.prototype, 'myIsRegExp', function(self, args) {
+Histone.register(Histone.Global.prototype, 'myIsRegExp', (self, args) => {
     // this will be true, however it's recommended to use Histone.RegExp instead
     return (args[0] instanceof RegExp);
 });
 
-Histone('{{myIsRegExp(/regexp/)}}').render(function(result) {
-    // true
-    console.info(result);
-});
+// true
+console.info(await Histone('{{myIsRegExp(/regexp/)}}').render());
 ```
 
-#### Using Histone macros as callback functions
+#### Calling Histone macros
 
-Sometimes you need to pass Histone macro as a callback in your custom method, then call it based on some condition:
+Sometimes you need to pass Histone macro to your custom method, then call it based on some condition:
 
 ```javascript
 import Histone from 'histone';
 
-Histone.register(Histone.Global.prototype, 'myMethod', function(self, args, scope, ret) {
-    var arg = args[0];
-    if (arg instanceof Histone.Macro)
-        arg.call([1, 2, 3], scope, ret);
-    else ret();
+Histone.register(Histone.Global.prototype, 'myMethod', (self, args, scope) => {
+    const macro = args[0];
+    if (macro instanceof Histone.Macro)
+        return macro.call([1, 2, 3], scope);
 });
 
-Histone('{{myMethod(=> self.arguments->toJSON)}}').render(function(result) {
-    // [1,2,3]
-    console.info(result)
-});
+// [1,2,3]
+console.info(await Histone('{{myMethod(=> self.arguments->toJSON)}}').render());
 ```
+
+Macro.call returns a promise of the object with two properties: value and state, so use `(await macro.call(...)).value` to get the value. Always pass the scope, it's used to limit the depth of recursion.
 
 #### Extending Histone data types
 
@@ -496,21 +474,19 @@ class MyArray extends Histone.Array {
 }
 
 // define some method for our version of Array, otherwise Histone won't recognize it
-Histone.register(MyArray.prototype, 'test', function(self) {
+Histone.register(MyArray.prototype, 'test', (self) => {
     // call method test on MyArray instance
     return self.test();
 });
 
 // register global method wich will return MyArray instance
-Histone.register(Histone.Global.prototype, 'getMyArray', function(self) {
+Histone.register(Histone.Global.prototype, 'getMyArray', (self) => {
     return new MyArray;
 });
 
 // test it
-Histone('{{getMyArray->test}}').render(function(result) {
-    // MyArray.prototype.test
-    console.info(result);
-});
+// MyArray.prototype.test
+console.info(await Histone('{{getMyArray->test}}').render());
 ```
 
 ### Converting internal Histone data types into native JavaScript data types
@@ -527,7 +503,7 @@ When you're extending Histone and writing custom method handlers, you have to de
 import Histone from 'histone';
 
 // register global method to test conversion utils
-Histone.register(Histone.Global.prototype, 'myIsArray', function(self, args) {
+Histone.register(Histone.Global.prototype, 'myIsArray', (self, args) => {
     // JavaScript Array
     console.info('toJavaScript', Histone.toJavaScript(args[0]));
     // true
@@ -540,9 +516,8 @@ Histone.register(Histone.Global.prototype, 'myIsArray', function(self, args) {
     console.info('toNumber', Histone.toNumber(true));
 });
 
-Histone('{{myIsArray([1, 2, 3])}}').render(function(result) {
-    // ...
-});
+const result = await Histone('{{myIsArray([1, 2, 3])}}').render();
+// ...
 ```
 
 ### Calling Histone methods internally
@@ -552,16 +527,13 @@ Sometimes it's necessary to perform method call internally (for example in the m
 ```javascript
 import Histone from 'histone';
 
-Histone.register(Histone.Global.prototype, 'myMethod', function(self, args, scope) {
-    // value, member, arguments array, scope, callback function
-    Histone.invoke('string', 'split', function(result) {
-        console.info(result instanceof Histone.Array)
-    });
+Histone.register(Histone.Global.prototype, 'myMethod', async (self, args, scope) => {
+    // value, member, arguments, scope
+    console.info((await Histone.invoke('string', 'split', scope)) instanceof Histone.Array);
 });
 
-Histone('{{myMethod}}').render(function(result) {
-    // ...
-});
+const result = await Histone('{{myMethod}}').render();
+// ...
 ```
 
 Btw this can be done even without templates, rendering and so on, check it out:
@@ -569,7 +541,7 @@ Btw this can be done even without templates, rendering and so on, check it out:
 ```javascript
 import Histone from 'histone';
 // same as {{"string"->split}} in Histone template
-console.info(Histone.invoke('string', 'split'));
+console.info(await Histone.invoke('string', 'split'));
 ```
 
 Arguments will be converted into Histone data types automatically:
@@ -578,7 +550,7 @@ Arguments will be converted into Histone data types automatically:
 import Histone from 'histone';
 // JavaScript Array will be converted into HistoneArray automatically
 // result will be "1.2.3.4"
-console.info(Histone.invoke([1, 2, 3, 4], 'join', '.'));
+console.info(await Histone.invoke([1, 2, 3, 4], 'join', '.'));
 ```
 
 Calling methods of the Histone's Global object is also as simple as this:
@@ -587,36 +559,34 @@ Calling methods of the Histone's Global object is also as simple as this:
 import Histone from 'histone';
 // Histone.global holds instance of Histone.Global.prototype
 // 1
-console.info(Histone.invoke(Histone.global, 'getMin', [1, 2, 3, 4]));
+console.info(await Histone.invoke(Histone.global, 'getMin', [1, 2, 3, 4]));
 // 4
-console.info(Histone.invoke(Histone.global, 'getMax', [1, 2, 3, 4]));
+console.info(await Histone.invoke(Histone.global, 'getMax', [1, 2, 3, 4]));
 ```
 
-You might notice already that in some situations there is a callback function which receives the result of the method call, but sometimes [Histone.invoke](docs/api/Histone.invoke.md) returns the result directly without callback, what's the difference? Basically the idea is following, if you know what you calling, and you sure that the method you call is synchronous, then use [Histone.invoke](docs/api/Histone.invoke.md) without callback, otherwise always use [Histone.invoke](docs/api/Histone.invoke.md) in it's asynchronous form. For example, it's known that Array->join is synchronous, so you can safely call it synchronously, but if that wouldn't be truth (or you don't know it) then call it asynchronously, that won't fail in any case:
+[Histone.invoke](docs/api/Histone.invoke.md) always returns a promise, no matter if the method is asynchronous or not. When you can't wait, use [Histone.invokeSync](docs/api/Histone.invokeSync.md): it returns the result itself, but throws an error if the method is asynchronous (for example `map`, `sort`, `loadText` or `wait`):
 
 ```javascript
 import Histone from 'histone';
-// call Array->join synchronously
-console.info(Histone.invoke([1, 2, 3, 4], 'join', '.'));
-// call Array->join asynchronously
-Histone.invoke([1, 2, 3, 4], 'join', '.', function(result) {
-    console.info(result);
-});
+// always works
+console.info(await Histone.invoke([1, 2, 3, 4], 'join', '.'));
+// works because Array->join is synchronous
+console.info(Histone.invokeSync([1, 2, 3, 4], 'join', '.'));
 ```
 
-So for the information about built-in methods and preferred way to call them, refer to [API](docs/language/Built-in-methods.md) documentation, 3rd - party documentation or just call them asynchronously if you've got no idea about them.
+See the list of [built-in methods](docs/language/Built-in-methods.md).
 
 #### Handling return data types
 
-By default, [Histone.invoke](docs/api/Histone.invoke.md) (no matter whenever you call it synchronously or not) will return value represented as Histone data type, in most situations it's ok, but sometimes it's better to work with JavaScript data types, if that so, you have two possible solutions. First one is to convert the value returned by [Histone.invoke](docs/api/Histone.invoke.md) using [Histone.toJavaScript](docs/api/Histone.toJavaScript.md):
+By default, [Histone.invoke](docs/api/Histone.invoke.md) returns value represented as Histone data type, in most situations it's ok, but sometimes it's better to work with JavaScript data types, if that so, you have two possible solutions. First one is to convert the value returned by [Histone.invoke](docs/api/Histone.invoke.md) using [Histone.toJavaScript](docs/api/Histone.toJavaScript.md):
 
 ```javascript
 import Histone from 'histone';
-var result;
+const result = await Histone.invoke('string', 'split');
 // Histone data type
-console.info(result = Histone.invoke('string', 'split'));
+console.info(result);
 // JavaScript data type
-console.info(result = Histone.toJavaScript(result));
+console.info(Histone.toJavaScript(result));
 ```
 
 To make it even shorter, here comes the second variant, specify return type explicitly:
@@ -624,7 +594,7 @@ To make it even shorter, here comes the second variant, specify return type expl
 ```javascript
 import Histone from 'histone';
 // JavaScript data type
-console.info(Histone.invoke('string', 'split', Histone.R_JS));
+console.info(await Histone.invoke('string', 'split', Histone.R_JS));
 ```
 
 #### Calling method on prototypes
@@ -638,30 +608,30 @@ import Histone from 'histone';
 class MyArray extends Histone.Array { }
 
 // "override" Histone.Array->toString method with own implementation
-Histone.register(MyArray.prototype, 'toString', function(self) {
+Histone.register(MyArray.prototype, 'toString', (self) => {
     // hide the secret
     return '(SECRET_CONTENT)';
 });
 ```
 
-Now you want to call [Histone.Array](docs/api/Histone.Array.md)->toString, in order to do that simply pass JavaScript - array, that consists of prototype and method name into [Histone.invoke](docs/api/Histone.invoke.md):
+Now you want to call [Histone.Array](docs/api/Histone.Array.md)->toString, in order to do that simply pass JavaScript - array, that consists of prototype and method name into [Histone.invoke](docs/api/Histone.invoke.md), or into [Histone.invokeSync](docs/api/Histone.invokeSync.md) in this case, because toString can't be asynchronous:
 
 ```javascript
 class MyArray extends Histone.Array { }
 
 // "override" Histone.Array->toString method with own implementation
-Histone.register(MyArray.prototype, 'toString', function(self, args) {
+Histone.register(MyArray.prototype, 'toString', (self, args) => {
     // check if password valid
     if (args[0] === 'password') {
        // call original method
-       return Histone.invoke(self, [Histone.Array.prototype, 'toString']);
+       return Histone.invokeSync(self, [Histone.Array.prototype, 'toString']);
     }
     // go away
     return '(SECRET_CONTENT)';
 });
 
 // define Global method that will return instance of MyArray
-Histone.register(Histone.Global.prototype, 'getMyArray', function(self, args) {
+Histone.register(Histone.Global.prototype, 'getMyArray', (self, args) => {
     var result = new MyArray;
     result.set('very');
     result.set('secret');
@@ -670,9 +640,9 @@ Histone.register(Histone.Global.prototype, 'getMyArray', function(self, args) {
 });
 
 // (SECRET_CONTENT)
-Histone('{{getMyArray->toString}}').render(console.info);
+console.info(await Histone('{{getMyArray->toString}}').render());
 // very secret content
-Histone('{{getMyArray->toString("password")}}').render(console.info);
+console.info(await Histone('{{getMyArray->toString("password")}}').render());
 ```
 
 ### Magic methods
@@ -686,47 +656,41 @@ Second argument to [Histone.register](docs/api/Histone.register.md) most of the 
 ```javascript
 import Histone from 'histone';
 
-function MyObject() {
-    this.internalObj = {
+class MyObject {
+    internalObj = {
        foo: 'bar',
        bar: 'foo'
     };
 }
 
 // register property getter
-Histone.register(MyObject.prototype, Histone.M_GET, function(self, args) {
+Histone.register(MyObject.prototype, Histone.M_GET, (self, args) => {
     return self.internalObj[args[0]];
 });
 
 // register call handler
-Histone.register(MyObject.prototype, Histone.M_CALL, function(self, args) {
+Histone.register(MyObject.prototype, Histone.M_CALL, (self, args) => {
     return 'MyObject instance called as method!';
 });
 
 // register convertor to native JavaScript value
-Histone.register(MyObject.prototype, Histone.M_TOJS, function(self, args) {
+Histone.register(MyObject.prototype, Histone.M_TOJS, (self, args) => {
     return 'NATIVE_JS_VALUE';
 });
 
 // register method that returns MyObject instance
-Histone.register(Histone.Global.prototype, 'getMyObject', function(self, args) {
+Histone.register(Histone.Global.prototype, 'getMyObject', (self, args) => {
     return new MyObject;
 });
 
-Histone('{{getMyObject.foo}}').render(function(result) {
-    // bar
-    console.info(result);
-});
+// bar
+console.info(await Histone('{{getMyObject.foo}}').render());
 
-Histone('{{getMyObject()()}}').render(function(result) {
-    // MyObject instance called as method!
-    console.info(result);
-});
+// MyObject instance called as method!
+console.info(await Histone('{{getMyObject()()}}').render());
 
-Histone('{{return getMyObject}}').render(function(result) {
-    // NATIVE_JS_VALUE
-    console.info(result);
-});
+// NATIVE_JS_VALUE
+console.info(await Histone('{{return getMyObject}}').render(Histone.R_JS));
 ```
 
 ### Converting templates into AST representation
@@ -735,7 +699,7 @@ Template source code is good when you're developing your project, but once you g
 
 ```javascript
 import Histone from 'histone';
-var templateAST = Histone('10 x 2 = {{10 * 2}}').getAST();
+const templateAST = Histone('10 x 2 = {{10 * 2}}').getAST();
 ```
 
 There are plenty of useful Node.js® modules, so you can figure out yourself how to process project's file set and convert all found ".tpl" files into AST representation using code snippet provided above.
@@ -766,67 +730,51 @@ Sometimes you need to load text - file, JSON - file or template in your JavaScri
 
 ```javascript
 // load text file using template
-Histone('{{return loadText("file.txt")}}').render(function(result) {
-    console.info(result);
-});
+console.info(await Histone('{{return loadText("file.txt")}}').render());
 
 // load text file using Histone.invoke
-Histone.invoke(Histone.global, 'loadText', 'file.txt', function(result) {
-    console.info(result);
-});
+console.info(await Histone.invoke(Histone.global, 'loadText', 'file.txt'));
 
 // load text file using Histone.loadText
-Histone.loadText('file.txt', function(result) {
-    console.info(result);
-});
+console.info(await Histone.loadText('file.txt'));
 ```
 
 When loading JSON - file, using [Histone.loadJSON](docs/api/Histone.loadJSON.md) it's important to realize that result will always be converted into Histone data type:
 
 ```javascript
 // load JSON file using Histone.loadJSON
-Histone.loadJSON('test.json', function(result) {
-    // result might be Histone or JavaScript value
-    console.info(result);
-});
+// result might be Histone or JavaScript value
+console.info(await Histone.loadJSON('test.json'));
 ```
 
 You can explicitly specify **Histone.R_JS** as desired result type:
 
 ```javascript
 // load JSON file using Histone.loadJSON
-Histone.loadJSON('test.json', function(result) {
-    // result always JavaScript value
-    console.info(result);
-}, Histone.R_JS);
+// result always JavaScript value
+console.info(await Histone.loadJSON('test.json', Histone.R_JS));
 ```
 
 Same goes for require:
 
 ```javascript
 // load and process template using Histone.require
-Histone.require('test.tpl', function(result) {
-    // result might be Histone or JavaScript value
-    console.info(result);
-});
+// result might be Histone or JavaScript value
+console.info(await Histone.require('test.tpl'));
 ```
 
 If you explicitly specify **Histone.R_JS** as desired result type, then returned result will be converted into corresponding JavaScript value:
 
 ```javascript
 // load and process template using Histone.require
-Histone.require('test.tpl', function(result) {
-    // result always JavaScript value
-    console.info(result);
-}, Histone.R_JS);
+// result always JavaScript value
+console.info(await Histone.require('test.tpl', Histone.R_JS));
 ```
 
 If you need string, set **Histone.R_STRING** as desired result type:
 
 ```javascript
 // load and process template using Histone.require
-Histone.require('test.tpl', function(result) {
-    // result always string
-    console.info(result);
-}, Histone.R_STRING);
+// result always string
+console.info(await Histone.require('test.tpl', Histone.R_STRING));
 ```

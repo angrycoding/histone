@@ -27,42 +27,6 @@ const str2num = (value: any) => {
 	}
 }
 
-const forAsync = (iterator: (
-	next: any,
-	iteration: number
-) => void, ...args: number[]) => {
-
-	let [begin, end, step] = args;
-	if (args.length < 2) end = Infinity;
-	if (!begin) begin = 0;
-	if (!step) step = 1;
-
-	let calls = 0, idle = true;
-
-	let iteration = -step + begin;
-
-	const it = () => {
-		calls += 1;
-		if (idle) {
-			idle = false;
-
-			while (calls > 0) {
-				calls -= 1;
-
-				const a = iteration += step;
-
-				iterator(a <= end ? it : null, a);
-
-			}
-
-			idle = true;
-		}
-	};
-
-	it();
-
-}
-
 const isUndefined = (value: any) => {
 	return (typeof value === 'undefined');
 }
@@ -79,6 +43,10 @@ const isArray = ('isArray' in Array ? Array.isArray : (value: any) => {
 
 const isFunction = (value: any) => {
 	return (typeof value === 'function');
+}
+
+const isPromise = (value: any): value is PromiseLike<any> => {
+	return (value !== null && typeof value === 'object' && typeof value.then === 'function');
 }
 
 const isObject = (value: any) => {
@@ -355,7 +323,6 @@ const dateOffset = (date, offset) => {
 
 export default {
 	str2num,
-	forAsync,
 	escapeRegExp,
 	isPrimitive,
 	isUndefined,
@@ -364,6 +331,7 @@ export default {
 	isNumber,
 	isInteger,
 	isObject,
+	isPromise,
 	isFunction,
 	htmlentities,
 	parseURI,

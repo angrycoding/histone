@@ -8,9 +8,9 @@ export default [
 	'{{return [null: 10].null = 10}}',
 	'{{return "x"->null->isUndefined}}',
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var null = 10}}`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	}
 
 ];

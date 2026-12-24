@@ -1,180 +1,67 @@
-import FS from 'fs';
-import URL from 'url';
+import FS from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import Path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Colors from 'colors';
-import Path from 'path';
 import Minimist from 'minimist';
 import Constants from '../src/Constants';
 
-const __filename = URL.fileURLToPath(import.meta.url);
-const __dirname = Path.dirname(__filename);
+const ROOT = Path.dirname(fileURLToPath(import.meta.url));
+const commandLine = Minimist(process.argv.slice(2), { string: ['histone', 'suite'] });
 
+// tests change the runtime, so every test imports its own copy of Histone, this only works
+// for the bundle: when importing from src, modules like RTTI would be shared between the tests
+const histonePath = (
+	commandLine.histone ?
+		Path.resolve(commandLine.histone) :
+		Path.resolve(ROOT, '../Histone.js')
+);
 
-const
-	commandLine = Minimist(process.argv.slice(2)),
-	// tests change the runtime, so every test imports its own copy of Histone, this only works
-	// for the bundle: when importing from src, modules like RTTI would be shared between the tests
-	histonePath = (
-		typeof commandLine.histone === 'string' ?
-			Path.resolve(process.cwd(), commandLine.histone) :
-			Path.resolve(__dirname, '../Histone.js')
-	);
-
-if (!FS.existsSync(histonePath)) {
+if (!existsSync(histonePath)) {
 	console.error(`${histonePath} not found, run "npm run build" first`);
 	process.exit(1);
 }
 
-var message, exitCode = 0;
-var counter = 0;
+const getHistone = async () => (await import(`${histonePath}?r=${Math.random()}`)).default;
 
-const getHistone = () => import(`${histonePath}?r=${Math.random()}`)
+const getSuites = async (path) => {
+	if (!(await FS.stat(path)).isDirectory()) return [path];
+	const files = (await FS.readdir(path)).sort();
+	const suites = await Promise.all(files.map(file => getSuites(Path.resolve(path, file))));
+	return suites.flat().filter(file => file.endsWith('.js'));
+};
 
-function forAsync(iterator, begin, end, step) {
+// test is either a template that must return true, or a function that returns true or its promise
+const runTest = async (test) => {
+	const Histone = await getHistone();
+	if (typeof test === 'string') return Histone(test).render();
+	return test(Histone, histonePath, Constants);
+};
 
-	if (arguments.length < 3) end = Infinity;
+let counter = 0, message = '';
 
-	if (!begin) begin = 0;
-	if (!step) step = 1;
+const fail = (error) => {
+	console.info(Colors.red(message));
+	if (error) console.error(error);
+	process.exit(1);
+};
 
-	var calls = 0,
-		idle = true,
+// nothing else to do, but the test is still waiting for its promise
+process.on('beforeExit', () => fail(new Error('test never finished')));
 
-		it = function() {
-			calls += 1;
-			if (idle) {
-				idle = false;
+for (const suite of await getSuites(commandLine.suite ? Path.resolve(commandLine.suite) : Path.resolve(ROOT, 'tests'))) {
 
-				while (calls > 0) {
-					calls -= 1;
+	console.info(`\n[ SUITE ] ${Colors.underline(suite)}\n`);
 
-					iterator((it.iteration += step) <= end ? it : null, it.iteration);
-
-				}
-
-				idle = true;
-			}
-		};
-
-	it.iteration = -step + begin;
-
-
-	it();
-}
-
-function asyncForEach(array, retn, retf) {
-	forAsync(function(iterator, iteration) {
-		if (!iterator) retf();
-		else retn(array[iteration], iterator);
-	}, 0, array.length - 1);
-}
-
-function getTestSuite(retn, retf) {
-
-	function getNextFile(path, retf) {
-		FS.readdir(path, function(error, files) {
-			asyncForEach(files, function(file, next) {
-				FS.lstat(file = Path.resolve(path, file), function(error, stats) {
-					if (stats.isDirectory())
-						getNextFile(file, next);
-					else if (file.slice(-3) === '.js')
-						retn(file, next);
-					else next();
-				});
-			}, retf);
-		});
-	}
-
-	var startPath = commandLine.suite;
-	if (typeof startPath === 'string')
-		startPath = Path.resolve(process.cwd(), startPath);
-	else startPath = Path.resolve(__dirname, 'tests');
-
-	FS.lstat(startPath, function(error, stats) {
-		if (error) retf();
-		else if (stats.isDirectory())
-			getNextFile(startPath, retf);
-		else retn(startPath, retf);
-	});
-}
-
-function printResult(success) {
-	console.info(success ? Colors.green(message) : Colors.red(message));
-	if (!success) {
-		exitCode = 1;
-		process.exit(1);
+	for (const test of [(await import(suite)).default].flat()) {
+		counter++;
+		message = String(test);
+		try { if (!await runTest(test)) fail(); }
+		catch (error) { fail(error); }
+		console.info(Colors.green(message));
 	}
 }
 
-// ordinary exit will result with error
-process.on('beforeExit', printResult);
-
-getTestSuite(async(testSuitePath, ret) => {
-
-	console.info('');
-	console.info('[ SUITE ]', Colors.underline(testSuitePath));
-	console.info('');
-
-	import(testSuitePath).then(({ default: testSuite }) => {
-
-		if (!(testSuite instanceof Array)) testSuite = [testSuite];
-
-		// if (testSuite instanceof Function) testSuite = [testSuite];
-		// if (!(testSuite instanceof Array)) nextTestSuite();
-		asyncForEach(testSuite, function(testCase, nextTestCase) {
-
-			counter++;
-
-			if (typeof testCase === 'string') {
-				message = testCase;
-				try {
-
-
-					getHistone().then(({ default: Histone }) => {
-						Histone(testCase).render(function(result) {
-							printResult(!!result);
-							nextTestCase();
-						});
-					});
-				}
-
-				catch (exception) {
-					printResult();
-					nextTestCase();
-				}
-			}
-
-
-			else if (testCase instanceof Function) {
-				message = testCase.toString();
-
-
-				try {
-					getHistone().then(({ default: Histone }) => {
-
-						testCase(Histone, function(result) {
-							// var result = Array.prototype.every.call(arguments, result => !!result);
-							printResult(!!result);
-							nextTestCase();
-						}, histonePath, Constants);
-					});
-				}
-
-				catch (exception) {
-					printResult();
-					nextTestCase();
-				}
-			}
-
-			else nextTestCase();
-
-
-
-		}, ret);
-
-	});
-
-}, function() {
-	console.info('--------------------------------------------------------');
-	console.info('counter =', counter);
-	process.exit(exitCode);
-});
+console.info('--------------------------------------------------------');
+console.info('counter =', counter);
+process.exit(0);

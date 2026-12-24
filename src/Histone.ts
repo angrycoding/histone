@@ -24,14 +24,14 @@ const getBaseURI = () => (
 		'' : window.location.href
 );
 
-function Histone(template: any, baseURI?: string) {
+const Histone = (template: any, baseURI?: string) => {
 	var callerURI = getBaseURI();
 	if (!Utils.isString(baseURI)) baseURI = callerURI;
 	else baseURI = Utils.resolveURI(baseURI, callerURI);
 	if (template instanceof Template) template = template.getAST();
 	else template = Parser(template, baseURI);
 	return new Template(template, baseURI);
-}
+};
 
 Histone.R_JS = Constants.RTTI_R_JS;
 Histone.R_HISTONE = Constants.RTTI_R_HISTONE;
@@ -62,7 +62,8 @@ Histone.register = RTTI.$register;
 /** @expose */
 Histone.unregister = RTTI.$unregister;
 /** @expose */
-Histone.invoke = RTTI.$call;
+Histone.invoke = RTTI.$invoke;
+Histone.invokeSync = RTTI.$invokeSync;
 
 /** @expose */
 Histone.global = RTTI.$global;
@@ -80,6 +81,7 @@ Histone.Array = RTTI.$Array;
 Histone.Date = RTTI.$Date;
 /** @expose */
 Histone.Global = RTTI.$Global;
+Histone.Result = RTTI.$Result;
 
 Histone.version = Constants.VERSION;
 Histone.setLanguage = i18n.$setLanguage;
@@ -87,11 +89,11 @@ Histone.setCache = Network.$setCache;
 Histone.clearCache = Network.$clearCache;
 
 /** @expose */
-Histone.loadText = Network.$loadText;
+Histone.loadText = async (uri: any, ...options: any[]) => (await Network.$loadText(uri, ...options)).value;
 /** @expose */
-Histone.loadJSON = Network.$loadJSON;
+Histone.loadJSON = async (uri: any, ...options: any[]) => (await Network.$loadJSON(uri, ...options)).value;
 /** @expose */
-Histone.require = Network.$require;
+Histone.require = async (uri: any, ...options: any[]) => (await Network.$require(uri, ...options)).value;
 /** @expose */
 Histone.setResourceLoader = Network.$setResourceLoader;
 

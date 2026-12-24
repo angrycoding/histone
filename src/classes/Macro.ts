@@ -1,4 +1,6 @@
-import Utils from "../Utils";
+import Utils from '../Utils';
+import Result from './Result';
+import { parseOptions } from '../options';
 
 class HistoneMacro {
 
@@ -16,32 +18,11 @@ class HistoneMacro {
 	}
 
 	toJavaScript(toJavaScript) {
-
-		var macro = this;
-
-		return function () {
-
-			var args = Array.prototype.slice.call(arguments), ret = args.pop();
-
-
-
-			if (!Utils.isFunction(ret)) {
-
-				args.push(ret);
-
-				macro.call(args, null, function (result) { ret = result; });
-				return toJavaScript(ret);
-
-
-			}
-
-
-			else macro.call(args, null, function (result) {
-				ret(toJavaScript(result));
-			});
-
+		return async (...args: any[]) => {
+			const { values } = parseOptions(args);
+			const { value } = await this.call(values, null);
+			return toJavaScript(value);
 		};
-
 	}
 
 	clone() {
@@ -57,13 +38,13 @@ class HistoneMacro {
 		return this;
 	}
 
-	call(args: any[], scope: any, ret: (value: any, state?: number) => void, mergeSelf?: any) {
+	async call(args: any[], scope?: any, mergeSelf?: any): Promise<Result> {
 
 
 		var index,
 			macroBody = this.body,
 			macroParams = this.params,
-			macroScope = this.scope.extend(),
+			macroScope = this.scope.extend().enter(scope),
 			callArgs = this.args.concat(args),
 			selfObj = {
 				'callee': this,
@@ -90,9 +71,11 @@ class HistoneMacro {
 		}
 
 		if (Utils.isFunction(macroBody))
-			macroBody = macroBody(callArgs);
+			macroBody = await macroBody(callArgs);
 
-		macroScope.process(macroBody, ret);
+		if (macroBody instanceof Result) return macroBody;
+
+		return macroScope.process(macroBody);
 
 
 	}

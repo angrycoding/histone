@@ -19,11 +19,11 @@ Returns **true** if the method was successfully unregistered and **false** in an
 
 ```javascript
 // true
-console.info(Histone.invoke('string', 'split') instanceof Histone.Array);
+console.info(await Histone.invoke('string', 'split') instanceof Histone.Array);
 // true
 console.info(Histone.unregister(Histone.String.prototype, 'split'));
 // true
-console.info(Histone.invoke('string', 'split') === undefined);
+console.info(await Histone.invoke('string', 'split') === undefined);
 // false
 console.info(Histone.unregister(Histone.String.prototype, 'NO_SUCH_METHOD'));
 ```

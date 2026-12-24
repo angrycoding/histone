@@ -99,6 +99,7 @@
 - [Histone.Date](api/Histone.Date.md)
 - [Histone.Global](api/Histone.Global.md)
 - [Histone.invoke](api/Histone.invoke.md)
+- [Histone.invokeSync](api/Histone.invokeSync.md)
 - [Histone.loadJSON](api/Histone.loadJSON.md)
 - [Histone.loadText](api/Histone.loadText.md)
 - [Histone.Macro](api/Histone.Macro.md)
@@ -122,3 +123,4 @@
 - [Template.getBaseURI](api/Template.getBaseURI.md)
 - [Template](api/Template.md)
 - [Template.render](api/Template.render.md)
+- [Template.renderWithState](api/Template.renderWithState.md)

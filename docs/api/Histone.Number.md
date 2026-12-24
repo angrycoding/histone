@@ -7,9 +7,9 @@ Used as internal Histone data type, representing numbers. In fact it's just an a
 ```javascript
 Histone.register(Histone.Number.prototype, 'hello', 'world');
 // world
-console.info(Histone.invoke(10, 'hello'));
+console.info(await Histone.invoke(10, 'hello'));
 // world
-console.info(Histone('{{10->hello}}').render());
+console.info(await Histone('{{10->hello}}').render());
 // true
 console.info(Histone.Number === Number);
 ```

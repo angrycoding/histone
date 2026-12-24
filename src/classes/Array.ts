@@ -6,74 +6,10 @@ class HistoneArray {
 	private _map = new Map();
 	private _nextIntKey = 0;
 
-	map(retn: any, retf?: any): any {
-
-		var key, processItem,
-			keys = this.getKeys(),
-			values = this.getValues(),
-			result = new HistoneArray();
-
-		if (!Utils.isFunction(retf)) {
-			while (keys.length)
-				result.set(retn(values.shift(), keys.shift()));
-			return result;
-		}
-
-		else Utils.forAsync((next, index) => {
-			if (next) {
-				key = keys[index];
-				if (!processItem) processItem = (value) => (result.set(value, key), next());
-				retn(values[index], processItem, key, this);
-			} else retf(result);
-		}, 0, values.length - 1);
-	}
-
-	filter(retn, retf) {
-
-		var key, value, processItem,
-			keys = this.getKeys(),
-			values = this.getValues(),
-			isArray = this.isArray(),
-			result = new HistoneArray();
-
-		Utils.forAsync((next, index) => {
-			if (!next) return retf(result);
-			key = keys[index], value = values[index];
-			if (!processItem) processItem = (include) => {
-				if (include) result.set(value, isArray ? undefined : key);
-				next();
-			};
-			retn(value, processItem, key, this);
-		}, 0, values.length - 1);
-
-	}
-
-	some(retn, retf) {
-
-		var processItem,
-			keys = this.getKeys(),
-			values = this.getValues();
-
-		Utils.forAsync((next, index) => {
-			if (next) {
-				if (!processItem) processItem = (result) => (result ? retf(true) : next());
-				retn(values[index], processItem, keys[index], this);
-			} else retf(false);
-		}, 0, values.length - 1);
-	}
-
-	every(retn, retf) {
-
-		var processItem,
-			keys = this.getKeys(),
-			values = this.getValues();
-
-		Utils.forAsync((next, index) => {
-			if (next) {
-				if (!processItem) processItem = (result) => (result ? next() : retf(false));
-				retn(values[index], processItem, keys[index], this);
-			} else retf(true);
-		}, 0, values.length - 1);
+	map(iterator: (value: any, key: string) => any): HistoneArray {
+		const result = new HistoneArray();
+		for (const [key, value] of this._map) result.set(iterator(value, key)); // always a list
+		return result;
 	}
 
 	clone() {
@@ -131,21 +67,6 @@ class HistoneArray {
 
 
 		return value;
-	}
-
-	forEachAsync(ret) {
-
-		var last = this._map.size - 1,
-			keys = this.getKeys(),
-			values = this.getValues();
-
-		Utils.forAsync((iterator, iteration) => {
-
-			if (iterator) ret(iterator, values[iteration], keys[iteration], iteration, last);
-			else ret();
-
-		}, 0, last);
-
 	}
 
 	concat(...others: HistoneArray[]): HistoneArray {

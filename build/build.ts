@@ -69,7 +69,10 @@ const { code } = await minify(output[0].code, {
 
 const template = FS.readFileSync(Path.resolve(ROOT, 'build/build.tpl'), 'utf8');
 
-Histone(template).render((result: string) => {
-	FS.writeFileSync(target, result);
-	console.info(`${target}: ${VERSION}, ${result.length} bytes, languages: ${languages.join(', ') || 'none'}`);
-}, { contents: code, version: VERSION, languages, language }, Histone.R_STRING);
+const result: string = await Histone(template).render(
+	{ contents: code, version: VERSION, languages, language },
+	Histone.R_STRING
+);
+
+FS.writeFileSync(target, result);
+console.info(`${target}: ${VERSION}, ${result.length} bytes, languages: ${languages.join(', ') || 'none'}`);

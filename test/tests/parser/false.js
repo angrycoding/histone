@@ -1,14 +1,10 @@
 export default [
-	(Histone, ret, path, Constants) => {
-		ret(
-			JSON.stringify(Histone(`{{false}}`).getAST()) === 
-			JSON.stringify('false')
-		);
+	(Histone, path, Constants) => {
+		return JSON.stringify(Histone(`{{false}}`).getAST()) === 
+			JSON.stringify('false');
 	},
-	(Histone, ret, path, Constants) => {
-		ret(
-			JSON.stringify(Histone(`{{[false]}}`).getAST()) === 
-			JSON.stringify([Constants.AST_NODELIST, [Constants.AST_ARRAY, false]])
-		);
+	(Histone, path, Constants) => {
+		return JSON.stringify(Histone(`{{[false]}}`).getAST()) === 
+			JSON.stringify([Constants.AST_NODELIST, [Constants.AST_ARRAY, false]]);
 	}
 ];

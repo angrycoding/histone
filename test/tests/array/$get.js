@@ -1,9 +1,9 @@
 export default [
 	'{{return [][0]->isUndefined->toJSON = "true"}}',
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone('{{[0, 1, 2, 3][]}}') }
-		catch (exception) { return ret(true); }
-		ret(false);
+		catch (exception) { return true; }
+		return false;
 	},
 	'{{return [1,2,3][-10]->isUndefined->toJSON = "true"}}',
 	'{{return [1,2,3][0] = 1}}',

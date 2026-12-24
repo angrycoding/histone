@@ -30,7 +30,7 @@ RTTI.$register(StringPrototype, 'toDate', (self, args) => {
 	if (!Utils.isString(fString)) return;
 
 	var groups: any[] = [];
-	var format = new RegExp('^' + fString.replace(/([YMDhms])|.+?/g, function (match, format) {
+	var format = new RegExp('^' + fString.replace(/([YMDhms])|.+?/g, (match, format) => {
 
 		if (format) {
 			groups.push(format);
@@ -58,7 +58,7 @@ RTTI.$register(StringPrototype, 'toDate', (self, args) => {
 			case 'D': result.set(parseInt(match.pop(), 10), 'day'); break;
 		}
 
-		return RTTI.$call(result, 'toDate', args);
+		return RTTI.$callRaw(result, 'toDate', args);
 
 	}
 });
@@ -111,13 +111,13 @@ RTTI.$register(DatePrototype, Constants.RTTI_M_TOJS, (self) => self.toJavaScript
 RTTI.$register(DatePrototype, 'isDate', true);
 RTTI.$register(DatePrototype, 'toNumber', (self) => self.toJavaScript().getTime());
 
-function addZero(value: number, add?: number) {
+const addZero = (value: number, add?: number) => {
 	return add ? ('0' + value).slice(-2) : value;
-}
+};
 
 RTTI.$register(DatePrototype, 'set', (self, args) => {
-	self = RTTI.$call(self, [ArrayPrototype, 'set'], args);
-	return RTTI.$call(self, 'toDate');
+	self = RTTI.$callRaw(self, [ArrayPrototype, 'set'], args);
+	return RTTI.$callRaw(self, 'toDate');
 });
 
 RTTI.$register(DatePrototype, 'isLeapYear', (self) => {
@@ -138,7 +138,7 @@ RTTI.$register(DatePrototype, 'toString', (self, args) => {
 
 	if (!Utils.isString(format)) format = i18n(Constants.DATE_FORMAT);
 
-	return format.replace(/[a-z]+/gi, function (match) {
+	return format.replace(/[a-z]+/gi, (match) => {
 
 		var longMatch = !(match.length % 2) ? 1 : 0;
 

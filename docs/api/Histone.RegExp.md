@@ -7,9 +7,9 @@ Used as internal Histone data type, representing regular expressions. In fact it
 ```javascript
 Histone.register(Histone.RegExp.prototype, 'hello', 'world');
 // world
-console.info(Histone.invoke(/regexp/, 'hello'));
+console.info(await Histone.invoke(/regexp/, 'hello'));
 // world
-console.info(Histone('{{/regexp/->hello}}').render());
+console.info(await Histone('{{/regexp/->hello}}').render());
 // true
 console.info(Histone.RegExp === RegExp);
 ```

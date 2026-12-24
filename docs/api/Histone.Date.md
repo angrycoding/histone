@@ -19,9 +19,9 @@ new Histone.Date([date][,offset]]);
 
 ```javascript
 // {"day":...,"month":...,"year":...,"hour":...,"minute":...,"second":...}
-console.info(Histone.invoke(new Histone.Date, 'toJSON'));
+console.info(await Histone.invoke(new Histone.Date, 'toJSON'));
 // date formatted according to the current language
-console.info(Histone('{{getDate}}').render());
+console.info(await Histone('{{getDate}}').render());
 // specify initial JavaScript Date
 console.info(new Histone.Date(new Date));
 // get date which is +3 years from now

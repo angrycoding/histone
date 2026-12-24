@@ -157,7 +157,7 @@ const extractReferences = (node: any[]) => {
 
 	const keys: string[] = [], values: any[] = [];
 
-	function doExtract(node: any[]) {
+	const doExtract = (node: any[]) => {
 
 		if (Utils.isArray(node)) switch (node[0]) {
 
@@ -187,7 +187,7 @@ const extractReferences = (node: any[]) => {
 
 		}
 
-	}
+	};
 
 	doExtract(node);
 

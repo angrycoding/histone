@@ -18,29 +18,29 @@ export default [
 	`{{return !/^[a-z]+$/g->test('10')}}`,
 	`{{return !/^[a-z]+$/g->test('hello10')}}`,
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{/*/}}`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{/+/i}}`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{/regexp`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{/regexp}}`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var f = /regexp}}`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	}
 
 ];

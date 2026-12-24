@@ -20,13 +20,11 @@ RTTI.$register(MacroPrototype, 'toJSON', self => RTTI.$toJSON(self.props));
 RTTI.$register(MacroPrototype, 'bind', (self, args) => self.bind(args));
 RTTI.$register(MacroPrototype, Constants.RTTI_M_TOJS, (self) => self.toJavaScript(RTTI.$toJavaScript));
 
-RTTI.$register(MacroPrototype, Constants.RTTI_M_GET, (self, args, scope, ret) => {
-	RTTI.$call(self.props, Constants.RTTI_M_GET, args, scope, ret);
-});
+RTTI.$register(MacroPrototype, Constants.RTTI_M_GET, (self, args, scope) => (
+	RTTI.$callAsync(self.props, Constants.RTTI_M_GET, args, scope)
+));
 
-RTTI.$register(MacroPrototype, Constants.RTTI_M_CALL, (self, args, scope, ret) => {
-	self.call(args, scope, ret);
-});
+RTTI.$register(MacroPrototype, Constants.RTTI_M_CALL, (self, args, scope) => self.call(args, scope));
 
 RTTI.$register(MacroPrototype, 'extend', (self, args) => {
 	var newProps = args[0], oldProps = self.props;
@@ -38,7 +36,7 @@ RTTI.$register(MacroPrototype, 'extend', (self, args) => {
 	return self;
 });
 
-RTTI.$register(MacroPrototype, 'call', (self, args, scope, ret) => {
+RTTI.$register(MacroPrototype, 'call', (self, args, scope) => {
 	var callArgs: any[] = [];
 	for (var c = 0; c < args.length; c++) {
 		var arg = args[c];
@@ -46,5 +44,5 @@ RTTI.$register(MacroPrototype, 'call', (self, args, scope, ret) => {
 			Array.prototype.push.apply(callArgs, arg.getValues());
 		else callArgs.push(arg);
 	}
-	self.call(callArgs, scope, ret);
+	return self.call(callArgs, scope);
 });

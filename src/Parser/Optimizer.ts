@@ -2,7 +2,7 @@ import RTTI from '../RTTI';
 import Utils from '../Utils';
 import Constants from '../Constants';
 
-function removeOutputNodes(parent) {
+const removeOutputNodes = (parent) => {
 	var c, child, length = parent.length - 1;
 	parent.push(parent.shift());
 	while (length--) {
@@ -38,9 +38,9 @@ function removeOutputNodes(parent) {
 
 		}
 	}
-}
+};
 
-function cleanupReturnStatements(parent, pIndex) {
+const cleanupReturnStatements = (parent, pIndex) => {
 	var node = parent[pIndex];
 	if (Utils.isArray(node)) switch (node[0]) {
 
@@ -65,21 +65,21 @@ function cleanupReturnStatements(parent, pIndex) {
 		}
 
 	}
-}
+};
 
-function removeUnusedVars(node) {
+const removeUnusedVars = (node) => {
 
 	var nameCounter = 0;
 
-	function getTempName() {
+	const getTempName = () => {
 		return (++nameCounter + '$removeUnusedVars');
-	}
+	};
 
-	function getUsedVars(node) {
+	const getUsedVars = (node) => {
 
 		var scopeChain = [{}], usedVars: any[] = [];
 
-		function getUsedVars(node) {
+		const getUsedVars = (node) => {
 			if (Utils.isArray(node)) switch (node[0]) {
 
 				case Constants.AST_VAR: {
@@ -164,12 +164,12 @@ function removeUnusedVars(node) {
 				}
 
 			}
-		}
+		};
 
 		return getUsedVars(node), usedVars;
-	}
+	};
 
-	function removeUnusedVars(nodes, usedVars) {
+	const removeUnusedVars = (nodes, usedVars) => {
 		if (!Utils.isArray(nodes)) return false;
 		var node, repeat = false, length = nodes.length;
 		nodes.push(nodes.shift());
@@ -190,15 +190,15 @@ function removeUnusedVars(node) {
 
 		}
 		return repeat;
-	}
+	};
 
 
 	while (removeUnusedVars(node, getUsedVars(node)));
-}
+};
 
-function compressNodeLists(node) {
+const compressNodeLists = (node) => {
 
-	function canMoveUp(node, pFlag?) {
+	const canMoveUp = (node, pFlag?) => {
 
 		if (Utils.isArray(node)) switch (node[0]) {
 
@@ -247,9 +247,9 @@ function compressNodeLists(node) {
 		}
 
 		return false;
-	}
+	};
 
-	function doCompress(parentNode) {
+	const doCompress = (parentNode) => {
 
 		if (Utils.isArray(parentNode)) {
 
@@ -304,10 +304,10 @@ function compressNodeLists(node) {
 		}
 
 		return parentNode;
-	}
+	};
 
 	return doCompress(node);
-}
+};
 
 var Optimize = (node: any): any => {
 	cleanupReturnStatements([node], 0);

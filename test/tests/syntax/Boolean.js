@@ -21,14 +21,14 @@ export default [
 	'{{return "x"->true->isUndefined}}',
 	'{{return "x"->false->isUndefined}}',
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var true = 10}}`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	},
 
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var false = 10}}`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	}
 
 ];

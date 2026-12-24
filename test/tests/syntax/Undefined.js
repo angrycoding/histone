@@ -11,9 +11,9 @@ export default [
 	'{{return undefined->toString->isString}}',
 	'{{return [undefined: 10].undefined = 10}}',
 	'{{return "x"->undefined->isUndefined}}',
-	(Histone, ret) => {
+	(Histone) => {
 		try { Histone(`{{var undefined = 10}}`) }
-		catch (e) { ret(true); }
+		catch (e) { return true; }
 	}
 
 ];

@@ -1,6 +1,6 @@
 # Histone.toNumber
 
-Calls previously registered virtual toNumber method on the value's type. This method is synchronous, i. e. it's not required to pass a callback function to process it's result. Provides more convenient way of calling virtual toNumber method, rather than using [Histone.invoke](Histone.invoke.md).
+Calls previously registered virtual toNumber method on the value's type. This method is synchronous, i. e. it returns the result itself, not a promise. Provides more convenient way of calling virtual toNumber method, rather than using [Histone.invoke](Histone.invoke.md).
 
 ```javascript
 Histone.toNumber([value]);
@@ -47,5 +47,5 @@ console.info(typeof Histone.toNumber([1, 2, 3, 4]));
 
 ```javascript
 // 123
-console.info(Histone.invoke('123', 'toNumber'));
+console.info(await Histone.invoke('123', 'toNumber'));
 ```

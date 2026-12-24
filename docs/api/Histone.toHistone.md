@@ -30,5 +30,5 @@ console.info(Histone.toHistone([1, 2, 3, 4]) instanceof Histone.Array);
 // true
 console.info(Histone.toHistone({foo: "bar"}) instanceof Histone.Array);
 // true
-console.info(Histone.toHistone(function(){}) instanceof Histone.Array);
+console.info(Histone.toHistone(() => {}) instanceof Histone.Array);
 ```

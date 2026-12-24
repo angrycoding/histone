@@ -7,9 +7,9 @@ Used as internal Histone data type, representing booleans. In fact it's just an 
 ```javascript
 Histone.register(Histone.Boolean.prototype, 'hello', 'world');
 // world
-console.info(Histone.invoke(true, 'hello'));
+console.info(await Histone.invoke(true, 'hello'));
 // world
-console.info(Histone('{{false->hello}}').render());
+console.info(await Histone('{{false->hello}}').render());
 // true
 console.info(Histone.Boolean === Boolean);
 ```

@@ -8,6 +8,7 @@ import Constants from '../Constants';
 const
 	HistoneArray = RTTI.$Array,
 	HistoneMacro = RTTI.$Macro,
+	Result = RTTI.$Result,
 	GlobalPrototype = RTTI.$Global.prototype;
 
 const getUniqueId = () => {
@@ -26,7 +27,7 @@ const getRand = (min, max) => {
 }
 
 RTTI.$register(GlobalPrototype, 'message', (self, args) => {
-	console.info.apply(console, args);
+	console.info(...args);
 	return '';
 });
 
@@ -150,43 +151,28 @@ RTTI.$register(GlobalPrototype, 'getSafeUniqueId', getUniqueId);
 
 
 
-RTTI.$register(GlobalPrototype, 'loadText', (self, args, scope, ret) => Network.$loadText(args[0], ret, args[1], scope));
-RTTI.$register(GlobalPrototype, 'loadJSON', (self, args, scope, ret) => Network.$loadJSON(args[0], ret, args[1], scope));
-RTTI.$register(GlobalPrototype, 'require', (self, args, scope, ret) => Network.$require(args[0], ret, args[1], scope));
-RTTI.$register(GlobalPrototype, 'wait', (self, args, scope, ret) => {
+RTTI.$register(GlobalPrototype, 'loadText', (self, args, scope) => Network.$loadText(args[0], args[1], scope));
+RTTI.$register(GlobalPrototype, 'loadJSON', (self, args, scope) => Network.$loadJSON(args[0], args[1], scope));
+RTTI.$register(GlobalPrototype, 'require', (self, args, scope) => Network.$require(args[0], args[1], scope));
+RTTI.$register(GlobalPrototype, 'wait', async (self, args, scope) => {
 
-	var delay = args.shift(), callback = args.shift();
+	let delay = args.shift(), callback = args.shift();
 
-	if (!(callback instanceof HistoneMacro)) {
+	if (!(callback instanceof HistoneMacro))
 		callback = new HistoneMacro([], callback, scope);
-	}
 
 	if (delay instanceof HistoneMacro) {
-		var resultState = Constants.RTTI_V_CLEAN;
-		Utils.forAsync((iterator, iteration) => {
-			delay.call([], scope, (value, state) => {
-				resultState |= state;
-				if (!RTTI.$toBoolean(value)) iterator();
-				else callback.call(args, scope, (value, state) => {
-					ret(value, resultState | state);
-				}, {
-					'condition': value,
-					'iteration': iteration
-				});
-			});
-		});
+		let resultState = Constants.RTTI_V_CLEAN;
+		for (let iteration = 0; ; iteration++) {
+			const { value: condition, state } = await delay.call([], scope);
+			resultState |= state;
+			if (!RTTI.$toBoolean(condition)) continue;
+			const result = await callback.call(args, scope, { condition, iteration });
+			return new Result(result.value, resultState | result.state);
+		}
 	}
 
-	else {
-
-		delay = RTTI.$toInt(delay, 0);
-
-		if (delay === undefined || delay < 0)
-			callback.call(args, scope, ret);
-
-		else setTimeout(() => {
-			callback.call(args, scope, ret);
-		}, delay);
-
-	}
+	delay = RTTI.$toInt(delay, 0);
+	if (delay !== undefined) await new Promise(resolve => setTimeout(resolve, delay));
+	return callback.call(args, scope);
 });

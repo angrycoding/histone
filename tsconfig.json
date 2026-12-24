@@ -1,5 +1,7 @@
 {
 	"compilerOptions": {
+		// native class fields are several times slower to initialize
+		"useDefineForClassFields": false,
 		"target": "ES2022",
 		"lib": [
 			"ES2022",

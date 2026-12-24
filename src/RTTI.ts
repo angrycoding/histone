@@ -1,5 +1,7 @@
 import Utils from './Utils';
 import Constants from './Constants';
+import { parseOptions, rejectCallbackHandler } from './options';
+import Result from './classes/Result';
 import HistoneBase from './classes/Base';
 import HistoneUndefined from './classes/Undefined';
 import HistoneNull from './classes/Null';
@@ -28,24 +30,11 @@ registry.set(HistoneGlobal.prototype, {});
 
 
 
-function getArgumentOrder(argument) {
-	return (
-		argument instanceof RTTI_R ? 1 :
-			argument instanceof Constants.PROCESSOR ? 2 :
-				argument instanceof Function ? 3 :
-					4
-	);
-}
-
-function aSorter(a, b) {
-	return getArgumentOrder(a) - getArgumentOrder(b);
-}
-
-function isValidState(state) {
+const isValidState = (state) => {
 	return (Utils.isNumber(state) && state >= 0);
-}
+};
 
-function getPrototypeOf(value) {
+const getPrototypeOf = (value) => {
 	switch (typeof value) {
 		case 'boolean': return Boolean.prototype;
 		case 'number': return (
@@ -56,9 +45,9 @@ function getPrototypeOf(value) {
 		case 'string': return String.prototype;
 		default: return Object.getPrototypeOf(value);
 	}
-}
+};
 
-function getType(value) {
+const getType = (value) => {
 	return (
 		value === null ?
 			HistoneNull.prototype :
@@ -66,9 +55,9 @@ function getType(value) {
 				HistoneUndefined.prototype :
 				getPrototypeOf(value)
 	);
-}
+};
 
-function getMember(value, member, bool?: boolean) {
+const getMember = (value, member, bool?: boolean) => {
 
 	var members, type;
 
@@ -89,85 +78,61 @@ function getMember(value, member, bool?: boolean) {
 		if (!registry.has(type = getPrototypeOf(type)))
 			type = HistoneBase.prototype;
 	}
-}
+};
 
 
 
-// calls method, returns result as is
-function callRaw(value, method, args?: any, scope?: any, ret?: any) {
+const callHandler = (value: any, method: any, args: any[], scope?: any) => {
+	const [state, member, needJSArgs] = getMember(value = toHistone(value), method);
+	if (member === RTTI_R_SELF) return { state, result: value };
+	if (!Utils.isFunction(member)) return { state, result: member };
+	args = args.map(arg => needJSArgs ? callRaw(arg, Constants.RTTI_M_TOJS) : toHistone(arg));
+	return { state, result: member(value, args, scope) };
+};
 
-	var member = getMember(value = toHistone(value), method),
-		state = member[0],
-		needJSArgs = member[2],
-		member = member[1];
-
-	if (!Utils.isFunction(member)) {
-		if (member === RTTI_R_SELF) member = value;
-		return (ret ? ret(member, state) : member);
+// calls synchronous method (such as toString), returns result as is
+const callRaw = (value: any, method: any, args: any[] = [], scope?: any) => {
+	const { result } = callHandler(value, method, args, scope);
+	if (Utils.isPromise(result)) {
+		// the error below is more important than the result
+		result.then(null, () => { });
+		throw new TypeError(`method "${Utils.isArray(method) ? method[1] : method}" is asynchronous, it can't be called here`);
 	}
+	return (result instanceof Result ? result.value : result);
+};
 
-	if (arguments.length < 3) {
-		args = [];
-	}
+// calls any method, resolves with Histone value and its state
+const callAsync = async (value: any, method: any, args: any[] = [], scope?: any): Promise<Result> => {
+	const { state, result: promise } = callHandler(value, method, args, scope);
+	const result = (Utils.isPromise(promise) ? await promise : promise);
+	if (!(result instanceof Result)) return new Result(toHistone(result), state);
+	return new Result(toHistone(result.value), isValidState(result.state) ? result.state : state);
+};
 
-	else if (!Utils.isArray(args)) {
-		args = [needJSArgs ? callRaw(args, Constants.RTTI_M_TOJS) : toHistone(args)];
-	}
+const convertResult = (value: any, type?: any) => (
+	type === RTTI_R_JS ? callRaw(value, Constants.RTTI_M_TOJS) :
+		type === Constants.RTTI_R_STRING ? callRaw(value, 'toString') : value
+);
 
-	else if (args.length) {
-		args = [...args];
-		for (var c = 0; c < args.length; c++) args[c] = (
-			needJSArgs ?
-				callRaw(args[c], Constants.RTTI_M_TOJS) :
-				toHistone(args[c])
-		);
-	}
+const parseInvokeOptions = (options: any[]) => {
+	const { type, scope, values } = parseOptions(options);
+	return { type, scope, args: values.length === 1 && Utils.isArray(values[0]) ? values[0] : values };
+};
 
+const invoke = async (value: any, method: any, ...options: any[]): Promise<any> => {
+	const { type, scope, args } = parseInvokeOptions(options);
+	return convertResult((await callAsync(value, method, args, scope)).value, type);
+};
 
-	if (!ret) {
-		return member(value, args, scope);
-	}
+// for the places that can't wait, such as toString handler that calls the original method
+const invokeSync = (value: any, method: any, ...options: any[]): any => {
+	const { type, scope, args } = parseInvokeOptions(options);
+	return convertResult(toHistone(callRaw(value, method, args, scope)), type);
+};
 
-	else if (member.length < 4) {
-		ret(member(value, args, scope), state);
-	}
-
-	else member(value, args, scope, function (result, rState) {
-		if (!isValidState(rState)) rState = state;
-		ret(result, rState);
-	});
-}
-
-
-// calls method, returns result as Histone
-function callMember(value: any, method: any, ...callArgs: any[]): any {
-
-
-	var args: any = callArgs.sort(aSorter),
-		needJSResult = (args[0] instanceof RTTI_R ? args.shift() === RTTI_R_JS : false),
-		scope = (args[0] instanceof Constants.PROCESSOR ? args.shift() : undefined),
-		ret = (args[0] instanceof Function ? args.shift() : undefined);
-
-	if (args.length === 1 && !Utils.isArray(args = args[0])) args = [args];
-
-
-	if (!ret) {
-		var result = callRaw(value, method, args, scope);
-		if (!needJSResult) result = toHistone(result);
-		else result = callRaw(result, Constants.RTTI_M_TOJS);
-		return result;
-	}
-
-	else callRaw(value, method, args, scope, function (result, state) {
-		if (!needJSResult) result = toHistone(result);
-		else result = callRaw(result, Constants.RTTI_M_TOJS);
-		ret(result, state);
-	});
-
-}
-
-function register(type, methodName: string, value, state?, needJSArgs?) {
+const register = (type, methodName: string, value, state?, needJSArgs?) => {
 	if (!(type instanceof Object)) return false;
+	rejectCallbackHandler(value, 3);
 	if (registry.has(type)) type = registry.get(type);
 	else registry.set(type, type = {});
 	if (state instanceof RTTI_R) state = [needJSArgs, needJSArgs = state][0];
@@ -179,18 +144,18 @@ function register(type, methodName: string, value, state?, needJSArgs?) {
 
 	if (!isValidState(state)) state = Constants.RTTI_V_CLEAN;
 	return (type[String(methodName)] = [state, value, needJSArgs === RTTI_R_JS], true);
-}
+};
 
-function unregister(type, methodName) {
+const unregister = (type, methodName) => {
 	if (!registry.has(type)) return false;
 	var members = registry.get(type);
 	if (!members.hasOwnProperty(methodName = String(methodName))) return false;
 	delete members[methodName];
 	if (!Object.keys(members).length) registry.delete(type);
 	return true;
-}
+};
 
-function toHistone(value) {
+const toHistone = (value) => {
 
 	if (typeof value === 'number' && !isFinite(value))
 		value = undefined;
@@ -217,7 +182,7 @@ function toHistone(value) {
 		result.set(toHistone(value[key]), key);
 	}
 	return result;
-}
+};
 
 export default {
 
@@ -236,7 +201,10 @@ export default {
 	},
 
 
-	$call: callMember,
+	$convert: convertResult,
+	$invoke: invoke,
+	$invokeSync: invokeSync,
+	$callAsync: callAsync,
 	$callRaw: callRaw,
 	$global: new HistoneGlobal,
 
@@ -252,6 +220,7 @@ export default {
 	$Array: HistoneArray,
 	$Date: HistoneDate,
 	$Global: HistoneGlobal,
+	$Result: Result,
 
 	// $toAST: toAST,
 

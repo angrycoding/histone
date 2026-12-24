@@ -15,3 +15,7 @@ Returns AST (Abstract Syntax Tree) representation of the template, used to const
 **[Template.render](Template.render.md)**
 
 Renders the template.
+
+**[Template.renderWithState](Template.renderWithState.md)**
+
+Renders the template and tells if the result can be cached.

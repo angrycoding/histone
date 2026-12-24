@@ -1,6 +1,6 @@
 {
   "name": "histone",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "description": "Histone template engine",
   "files": [
     "Histone.js",
