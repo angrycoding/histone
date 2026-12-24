@@ -38,6 +38,8 @@
     "typecheck": "tsc -p .",
     "build": "tsx build/build.ts --lang=./i18n/ru.js --lang=./i18n/en.js --defaultLang=en",
     "test": "tsx test/test.js",
+    "demo": "yarn build && node demo/build.mjs --serve",
+    "build:demo": "yarn build && node demo/build.mjs",
     "prepublishOnly": "yarn typecheck && yarn build && yarn test"
   },
   "repository": {

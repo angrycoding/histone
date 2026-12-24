@@ -11,7 +11,7 @@
 - **Precompiled templates.** Convert templates to JSON at build time and skip the parser in production.
 - **Small.** One ES module without dependencies, TypeScript declarations are included.
 
-[Documentation](docs/README.md) · [Built-in methods](docs/language/Built-in-methods.md) · [JavaScript API](docs/README.md#javascript-api) · [Support the project](#support-the-project)
+[Playground](https://angrycoding.github.io/histone/) · [Documentation](docs/README.md) · [Built-in methods](docs/language/Built-in-methods.md) · [JavaScript API](docs/README.md#javascript-api) · [Support the project](#support-the-project)
 
 ### Installation
 
@@ -25,6 +25,14 @@ import Histone from 'histone';
 const template = Histone('{{for user in this}}{{user.name->toUpperCase}} {{/for}}');
 console.info(await template.render([{ name: 'Ann' }, { name: 'Bob' }])); // ANN BOB
 ```
+
+### Playground
+
+Edit a template and its data and see the result as HTML or text: [angrycoding.github.io/histone](https://angrycoding.github.io/histone/). To run the same page locally, use `yarn demo`. There are seven examples in [demo/demos](demo/demos): infinite calendar, Game of Life, bar chart, JSON to TypeScript converter, order e-mail, weather forecast, and Mandelbrot set.
+
+Elements of the output can change the data: a click on `<button data-set="1">` replaces the whole data with `1`, and `data-set='{"page": 2}'` changes only one field. This is a feature of the playground, not of the engine.
+
+Syntax highlighting for VS Code is in [editors/vscode](editors/vscode).
 
 ### Things to know
 

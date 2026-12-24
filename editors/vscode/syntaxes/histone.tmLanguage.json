@@ -1,0 +1,100 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Histone",
+  "scopeName": "text.html.histone",
+  "injections": {
+    "L:text.html.histone - meta.embedded.expression.histone - comment.block.histone - string.unquoted.literal.histone": {
+      "patterns": [{ "include": "#tags" }]
+    }
+  },
+  "patterns": [
+    { "include": "#tags" },
+    { "include": "text.html.basic" }
+  ],
+  "repository": {
+    "tags": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#literal" },
+        {
+          "name": "meta.embedded.expression.histone",
+          "begin": "\\{\\{[#@]?",
+          "end": "#?\\}\\}",
+          "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.histone" } },
+          "endCaptures": { "0": { "name": "punctuation.section.embedded.end.histone" } },
+          "patterns": [
+            { "match": "\\G\\s*(/)\\s*(if|for|while|var|macro|return)\\b", "captures": { "1": { "name": "keyword.control.histone" }, "2": { "name": "keyword.control.histone" } } },
+            { "include": "#expression" }
+          ]
+        }
+      ]
+    },
+    "comment": {
+      "name": "comment.block.histone",
+      "begin": "\\{\\{\\*",
+      "end": "\\*\\}\\}"
+    },
+    "literal": {
+      "name": "string.unquoted.literal.histone",
+      "begin": "\\{\\{%",
+      "end": "%\\}\\}"
+    },
+    "block": {
+      "name": "meta.block.histone",
+      "begin": "\\{\\{",
+      "end": "\\}\\}",
+      "beginCaptures": { "0": { "name": "punctuation.section.block.begin.histone" } },
+      "endCaptures": { "0": { "name": "punctuation.section.block.end.histone" } },
+      "patterns": [{ "include": "#tags" }, { "include": "text.html.basic" }]
+    },
+    "expression": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#literal" },
+        { "include": "#block" },
+        { "include": "#string" },
+        {
+          "name": "string.regexp.histone",
+          "match": "(?<![\\w$)\\]\"'])(?<![\\w$)\\]\"']\\s)/(?![/*\\s])(?:\\\\.|\\[(?:\\\\.|[^\\]\\\\])*\\]|[^/\\\\\\[])+/[gim]*"
+        },
+        {
+          "match": "(->)\\s*([A-Za-z_$][\\w$]*)",
+          "captures": { "1": { "name": "keyword.operator.accessor.histone" }, "2": { "name": "entity.name.function.histone" } }
+        },
+        {
+          "match": "(\\.)([A-Za-z_$][\\w$]*)",
+          "captures": { "1": { "name": "punctuation.accessor.histone" }, "2": { "name": "variable.other.property.histone" } }
+        },
+        { "name": "constant.numeric.histone", "match": "\\b0[xX][0-9A-Fa-f]+|\\b0[bB][01]+|(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?" },
+        {
+          "match": "\\b(macro)\\s+([A-Za-z_$][\\w$]*)",
+          "captures": { "1": { "name": "storage.type.histone" }, "2": { "name": "entity.name.function.histone" } }
+        },
+        { "name": "storage.type.histone", "match": "\\b(?:var|macro)\\b" },
+        { "name": "keyword.control.histone", "match": "\\b(?:if|elseif|else|for|in|as|while|return|break|continue)\\b" },
+        { "name": "constant.language.histone", "match": "\\b(?:true|false|null|undefined)\\b" },
+        { "name": "variable.language.histone", "match": "\\b(?:this|self|global)\\b" },
+        { "name": "entity.name.function.histone", "match": "[A-Za-z_$][\\w$]*(?=\\s*\\()" },
+        { "name": "variable.other.histone", "match": "[A-Za-z_$][\\w$]*" },
+        { "name": "keyword.operator.histone", "match": "=>|[<>!]=|&&|\\|\\||<<|>>|[-+*/%=<>!?:&|^~]" }
+      ]
+    },
+    "string": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.histone",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [{ "include": "#escape" }]
+        },
+        {
+          "name": "string.quoted.single.histone",
+          "begin": "'",
+          "end": "'",
+          "patterns": [{ "include": "#escape" }]
+        }
+      ]
+    },
+    "escape": { "name": "constant.character.escape.histone", "match": "\\\\(?:x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|.)" }
+  }
+}

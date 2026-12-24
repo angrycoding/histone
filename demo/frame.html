@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+	:root { color-scheme: light dark; }
+	body { margin: 0; padding: 20px; background: light-dark(#fff, #1b1820); color: light-dark(#231c29, #ece7f0); font: 16px/1.5 system-ui, sans-serif; }
+	:focus-visible { outline: 2px solid light-dark(#b0215a, #ff7fae); outline-offset: 2px; }
+	[data-set] { touch-action: manipulation; }
+</style>
+<body></body>
+<script>
+	// The frame is isolated from the page: it gets HTML and sends back what was clicked.
+	let timers = [];
+	const items = () => [...document.querySelectorAll('[data-set]')];
+	const send = (element) => parent.postMessage({ change: element.dataset.set }, '*');
+
+	addEventListener('message', ({ data: { html, reset } }) => {
+		timers.forEach(clearTimeout);
+		const focused = items().indexOf(document.activeElement);
+		document.body.innerHTML = html;
+		if (reset) scrollTo(0, 0);
+		else if (focused !== -1) items()[focused]?.focus({ preventScroll: true });
+		timers = [...document.querySelectorAll('[data-set][data-after]')].map((element) => (
+			setTimeout(send, Math.max(50, Number(element.dataset.after)), element)
+		));
+	});
+
+	document.addEventListener('click', (event) => {
+		const element = event.target.closest('[data-set]');
+		if (element) send(element);
+	});
+
+	parent.postMessage({ ready: true }, '*');
+</script>
+</html>

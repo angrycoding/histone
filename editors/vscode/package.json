@@ -1,0 +1,37 @@
+{
+  "name": "histone-syntax",
+  "displayName": "Histone templates",
+  "description": "Syntax highlighting for Histone templates",
+  "version": "1.0.0",
+  "publisher": "angrycoding",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/angrycoding/histone.git",
+    "directory": "editors/vscode"
+  },
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "histone",
+        "aliases": ["Histone", "histone"],
+        "extensions": [".tpl", ".histone"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "histone",
+        "scopeName": "text.html.histone",
+        "path": "./syntaxes/histone.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.expression.histone": "histone",
+          "source.css": "css",
+          "source.js": "javascript"
+        }
+      }
+    ]
+  }
+}

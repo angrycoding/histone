@@ -1,0 +1,11 @@
+{
+  "id": 42,
+  "name": "Ann",
+  "e-mail": null,
+  "tags": ["admin", "editor"],
+  "orders": [
+    { "id": 1, "total": 19.9, "paid": true },
+    { "id": "A-2", "total": 5, "coupon": { "code": "XMAS", "percent": 10 } }
+  ],
+  "matrix": [[1, 0], [0, 1]]
+}

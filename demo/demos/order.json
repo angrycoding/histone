@@ -1,0 +1,11 @@
+{
+  "customer": "Ann <3",
+  "deliveryDays": 3,
+  "discount": 10,
+  "shipping": 4.9,
+  "freeShippingFrom": 50,
+  "items": [
+    { "name": "Notebook, A5", "price": 7.5, "count": 3 },
+    { "name": "Fountain pen", "price": 24, "count": 1 }
+  ]
+}

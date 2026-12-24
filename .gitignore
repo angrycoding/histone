@@ -1,4 +1,5 @@
 node_modules/
 /Histone.js
+/demo/dist
 package-lock.json
 /tmp
