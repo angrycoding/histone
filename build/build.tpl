@@ -1,7 +1,7 @@
 /**
  * Histone template engine.
  * version: {{this.version}}
- * language(s): {{this.languages->keys->sort(lang => lang != this.language)->join(' ') || 'no'}}
+ * language(s): {{this.languages->join(" ") || "no"}}
  * Copyright {{getDate.year}} @angrycoding
  *
  * Licensed under the Apache License, Version 2.0 (the "License");

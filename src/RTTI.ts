@@ -68,7 +68,7 @@ function getType(value) {
 	);
 }
 
-function getMember(value, member, bool, type) {
+function getMember(value, member, bool?: boolean) {
 
 	var members, type;
 
@@ -94,7 +94,7 @@ function getMember(value, member, bool, type) {
 
 
 // calls method, returns result as is
-function callRaw(value, method, args, scope, ret) {
+function callRaw(value, method, args?: any, scope?: any, ret?: any) {
 
 	var member = getMember(value = toHistone(value), method),
 		state = member[0],
@@ -115,7 +115,7 @@ function callRaw(value, method, args, scope, ret) {
 	}
 
 	else if (args.length) {
-		args = [].concat(args);
+		args = [...args];
 		for (var c = 0; c < args.length; c++) args[c] = (
 			needJSArgs ?
 				callRaw(args[c], Constants.RTTI_M_TOJS) :
@@ -140,10 +140,10 @@ function callRaw(value, method, args, scope, ret) {
 
 
 // calls method, returns result as Histone
-function callMember(value, method) {
+function callMember(value: any, method: any, ...callArgs: any[]): any {
 
 
-	var args = Array.prototype.slice.call(arguments, 2).sort(aSorter),
+	var args: any = callArgs.sort(aSorter),
 		needJSResult = (args[0] instanceof RTTI_R ? args.shift() === RTTI_R_JS : false),
 		scope = (args[0] instanceof Constants.PROCESSOR ? args.shift() : undefined),
 		ret = (args[0] instanceof Function ? args.shift() : undefined);
@@ -255,10 +255,10 @@ export default {
 
 	// $toAST: toAST,
 
-	$toInt: (value, min, max) => {
+	$toInt: (value: any, min?: number, max?: number) => {
 		if (Utils.isInteger(value = callRaw(value, 'toNumber'))) {
-			if (Utils.isNumber(min) && value < min) return;
-			if (Utils.isNumber(max) && value > max) return;
+			if (Utils.isNumber(min) && value < min!) return;
+			if (Utils.isNumber(max) && value > max!) return;
 			return value;
 		}
 	}

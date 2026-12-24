@@ -29,7 +29,7 @@ RTTI.$register(StringPrototype, 'toDate', (self, args) => {
 	var fString = args.shift();
 	if (!Utils.isString(fString)) return;
 
-	var groups = [];
+	var groups: any[] = [];
 	var format = new RegExp('^' + fString.replace(/([YMDhms])|.+?/g, function (match, format) {
 
 		if (format) {
@@ -111,7 +111,7 @@ RTTI.$register(DatePrototype, Constants.RTTI_M_TOJS, (self) => self.toJavaScript
 RTTI.$register(DatePrototype, 'isDate', true);
 RTTI.$register(DatePrototype, 'toNumber', (self) => self.toJavaScript().getTime());
 
-function addZero(value, add) {
+function addZero(value: number, add?: number) {
 	return add ? ('0' + value).slice(-2) : value;
 }
 
@@ -169,10 +169,10 @@ RTTI.$register(DatePrototype, 'toString', (self, args) => {
 
 			// AM/PM
 			case 'A':
-				return (hour > 12 ? 'PM' : 'AM');
+				return (hour >= 12 ? 'PM' : 'AM');
 
 			case 'a':
-				return (hour > 12 ? 'pm' : 'am');
+				return (hour >= 12 ? 'pm' : 'am');
 
 			// Hour
 			case 'h':

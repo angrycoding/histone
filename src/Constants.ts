@@ -1,5 +1,4 @@
-import ru from '../i18n/ru';
-import en from '../i18n/en';
+import Config from './Config';
 
 
 class RTTI_R { }
@@ -13,12 +12,11 @@ const I18N = { WEEK_DAYS: 1, MONTH_NAMES: 2, DATE_FORMAT: 3 };
 
 const Constants = {
 
-	VERSION: /*{{if true}}*//*{{this.VERSION->toJSON}}*//*{{else}}*/'dev'/*{{/if}}*/,
-	LANGUAGE: /*{{if true}}*//*{{this.LANGUAGE->toJSON}}*//*{{else}}*/'ru'/*{{/if}}*/,
-	LANGUAGES: /*{{if true}}*//*{{this.LANGUAGES->toJSON}}*//*{{else}}*/{
-		ru: ru(I18N),
-		en: en(I18N)
-	}/*{{/if}}*/,
+	VERSION: Config.VERSION as string,
+	LANGUAGE: Config.LANGUAGE as string | null,
+	LANGUAGES: Object.fromEntries(
+		Object.entries(Config.LANGUAGES).map(([id, getStrings]) => [id, getStrings(I18N)])
+	) as { [language: string]: any },
 
 	WEEK_DAYS: I18N.WEEK_DAYS,
 	MONTH_NAMES: I18N.MONTH_NAMES,
@@ -81,7 +79,7 @@ const Constants = {
 	RTTI_R_HISTONE: new RTTI_R_HISTONE,
 	RTTI_R_STRING: new RTTI_R_STRING,
 
-	RTTI_R_SELF: new (function () { }),
+	RTTI_R_SELF: new (class { }),
 	PROCESSOR: class { }
 
 };

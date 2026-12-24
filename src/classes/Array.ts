@@ -6,7 +6,7 @@ class HistoneArray {
 	private _map = new Map();
 	private _nextIntKey = 0;
 
-	map(retn, retf) {
+	map(retn: any, retf?: any): any {
 
 		var key, processItem,
 			keys = this.getKeys(),
@@ -148,12 +148,12 @@ class HistoneArray {
 
 	}
 
-	concat(...args: HistoneArray[]) {
+	concat(...others: HistoneArray[]): HistoneArray {
 
 		var arg, isMap = false,
-			keys = [], values = [],
+			keys: string[] = [], values: any[] = [],
 			result = new HistoneArray(),
-			args = [this].concat(Array.prototype.slice.call(arguments));
+			args: any[] = [this, ...others];
 
 		while (args.length) if ((arg = args.shift()) instanceof HistoneArray) {
 			if (arg.isMap()) isMap = true;
@@ -169,10 +169,10 @@ class HistoneArray {
 
 	}
 
-	toJavaScript(toJavaScript) {
+	toJavaScript(toJavaScript: (value: any) => any = (value) => value): any {
 
 		var i, key, value, index = 0,
-			result = [], isArray = true,
+			result: any = [], isArray: any = true,
 			keys = this.getKeys(),
 			values = this.getValues();
 

@@ -2,7 +2,13 @@ import Utils from "../Utils";
 
 class HistoneMacro {
 
-	constructor(params, body, scope) {
+	params: any;
+	body: any;
+	scope: any;
+	args: any[];
+	props: any;
+
+	constructor(params?: any, body?: any, scope?: any) {
 		this.params = params;
 		this.body = body;
 		this.scope = scope;
@@ -39,13 +45,7 @@ class HistoneMacro {
 	}
 
 	clone() {
-		var result = new HistoneMacro();
-		for (var key in this) {
-			if (this.hasOwnProperty(key)) {
-				result[key] = this[key];
-			}
-		}
-		return result;
+		return Object.assign(new HistoneMacro(), this);
 	}
 
 	bind(args) {
@@ -57,7 +57,7 @@ class HistoneMacro {
 		return this;
 	}
 
-	call(args, scope, ret, mergeSelf) {
+	call(args: any[], scope: any, ret: (value: any, state?: number) => void, mergeSelf?: any) {
 
 
 		var index,

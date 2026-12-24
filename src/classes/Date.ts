@@ -3,14 +3,13 @@ import HistoneArray from './Array';
 
 class HistoneDate extends HistoneArray {
 
-	constructor() {
+	constructor(...args: any[]) {
 		super();
-		var date = Array.prototype.slice.call(arguments);
 
-		date = Utils.dateOffset((
-			date[0] instanceof Date ?
-				date.shift() : new Date
-		), date.shift());
+		const date = Utils.dateOffset((
+			args[0] instanceof Date ?
+				args.shift() : new Date
+		), args.shift());
 
 		this.set(date.getDate(), 'day');
 		this.set(date.getMonth() + 1, 'month');
@@ -23,13 +22,10 @@ class HistoneDate extends HistoneArray {
 	toJavaScript() {
 
 		var result = new Date();
-		result.setFullYear(this.get('year'));
-		result.setMonth(this.get('month') - 1);
-		result.setDate(this.get('day'));
-		result.setHours(this.get('hour'));
-		result.setMinutes(this.get('minute'));
-		result.setSeconds(this.get('second'));
-		result.setMilliseconds(0);
+		// set year, month and day at once, otherwise the result depends on the current day:
+		// on the 31st setMonth(1) overflows into March
+		result.setFullYear(this.get('year'), this.get('month') - 1, this.get('day'));
+		result.setHours(this.get('hour'), this.get('minute'), this.get('second'), 0);
 		return result;
 
 

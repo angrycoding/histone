@@ -28,7 +28,7 @@ const str2num = (value: any) => {
 }
 
 const forAsync = (iterator: (
-	next: () => void,
+	next: any,
 	iteration: number
 ) => void, ...args: number[]) => {
 
@@ -58,9 +58,6 @@ const forAsync = (iterator: (
 			idle = true;
 		}
 	};
-
-	// it.iteration = ;
-
 
 	it();
 
@@ -100,7 +97,7 @@ const isPrimitive = (value: any) => {
 
 const parseURI = (uri: any) => {
 	if (!isString(uri)) return {};
-	var result = uri.match(URL_PARSER_REGEXP);
+	var result: any = uri.match(URL_PARSER_REGEXP);
 	return {
 		scheme: result[1] ? result[2] : null,
 		authority: result[3] ? result[4] : null,
@@ -124,7 +121,7 @@ const removeDotSegments = (path) => {
 
 	if (path === '/') return '/';
 
-	var up = 0, out = [],
+	var up = 0, out: any[] = [],
 		segments = path.split('/'),
 		leadingSlash = (path[0] === '/' ? '/' : ''),
 		trailingSlash = (path.slice(-1) === '/' ? '/' : '');
@@ -144,13 +141,13 @@ const removeDotSegments = (path) => {
 }
 
 
-const resolveURI = (relURI, baseURI) => {
+const resolveURI = (relative: any, base: any) => {
 
 	var absURI = '', absScheme,
 		absAuthority, absPath,
 		absQuery, absFragment,
-		relURI = parseURI(relURI),
-		baseURI = parseURI(baseURI),
+		relURI: any = parseURI(relative),
+		baseURI: any = parseURI(base),
 		relScheme = relURI.scheme,
 		relAuthority = relURI.authority,
 		relPath = relURI.path,
@@ -244,7 +241,7 @@ const getDaysInMonth = (year, month) => {
 }
 
 const dateOffset = (date, offset) => {
-	if (isString(offset)) offset.replace(/((?:[+-]\d+)|\^|\$)([YMWDhms])/g, (_0, opValue, period) => {
+	if (isString(offset)) offset.replace(/((?:[+-]\d+)|\^|\$)([YMWDhms])/g, (match: string, opValue: any, period: string) => {
 
 		if (opValue[0] === '+' || opValue[0] === '-') {
 
@@ -346,6 +343,8 @@ const dateOffset = (date, offset) => {
 			case 'm': date.setMinutes(date.getMinutes() + opValue); break;
 			case 's': date.setSeconds(date.getSeconds() + opValue); break;
 		}
+
+		return match;
 	});
 	return date;
 }

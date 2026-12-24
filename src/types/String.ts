@@ -43,7 +43,7 @@ const padStartEnd = (self, args, direction) => {
 
 const indexOfLastIndexOf = (self, args, direction) => {
 	if (!args.length) return -1;
-	var callArgs = [RTTI.$toString(args[0])];
+	var callArgs: [string, number?] = [RTTI.$toString(args[0])];
 	var start = RTTI.$toInt(args[1]);
 	if (start === undefined && args.length >= 2) return -1;
 	if (args.length >= 2) callArgs.push(start);
@@ -130,18 +130,23 @@ RTTI.$register(StringPrototype, 'replace', (self, args, scope, ret) => {
 
 		if (replace instanceof HistoneMacro) {
 
-			var match, matches, processReplace,
+			// own copy: exec() depends on lastIndex, and without "g" flag it never advances
+			var match, done = false,
+				regexp = new RegExp(search.source, search.flags),
 				result = '', lastPos = 0,
 				resultState = Constants.RTTI_V_CLEAN;
 
 			Utils.forAsync((iterator) => {
 
-				if (match = search.exec(self)) {
+				if (match = done ? null : regexp.exec(self)) {
+					if (!regexp.global) done = true;
+					// step over an empty match, otherwise it will be found again
+					else if (!match[0].length) regexp.lastIndex++;
 					if (lastPos < match.index) result += self.slice(lastPos, match.index);
 					lastPos = match.index + match[0].length;
 					replace.call(Array.prototype.slice.call(match), scope, (value, state) => {
 						resultState |= state;
-						result += value;
+						result += RTTI.$toString(value);
 						iterator();
 					});
 				}

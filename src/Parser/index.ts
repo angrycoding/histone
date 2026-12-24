@@ -31,22 +31,30 @@ const
 	E_EXCEPTION = (uri: string, line: number, message: string) => `${uri}(${line}) Syntax error: ${message}`;
 
 
-function ParserException(lex: Tokenizer, message: string) {
-	const baseURI = ctx.baseURI, lineNumber = lex.getCurrentLineNumber();
-	return {
-		baseURI: baseURI,
-		lineNumber: lineNumber,
-		toString: function () { return this.message; },
-		message: E_EXCEPTION(baseURI, lineNumber, message)
-	};
+class ParserException extends Error {
+
+	baseURI: string;
+	lineNumber: number;
+
+	constructor(lex: Tokenizer, message: string) {
+		const baseURI = ctx.baseURI, lineNumber = lex.getCurrentLineNumber();
+		super(E_EXCEPTION(baseURI, lineNumber, message));
+		this.name = 'HistoneSyntaxError';
+		this.baseURI = baseURI;
+		this.lineNumber = lineNumber;
+	}
+
+	toString() {
+		return this.message;
+	}
 }
 
-const parserException = (lex: Tokenizer, message?: string) => {
+const parserException = (lex: Tokenizer, message?: string): any => {
 	if (!message) {
 		const token = lex.testToken();
 		message = E_UNEXPECTED(token.type === Tokenizer.T_EOF ? 'EOF' : '"' + token.value + '"');
 	}
-	throw ParserException(lex, message);
+	throw new ParserException(lex, message);
 }
 
 const escapeStringLiteral = (value: string) => (
@@ -55,7 +63,7 @@ const escapeStringLiteral = (value: string) => (
 			// null character
 			case '0': return String.fromCharCode(0);
 			// backspace
-			case 'b': return String.fromCharCode(16);
+			case 'b': return String.fromCharCode(8);
 			// form feed
 			case 'f': return String.fromCharCode(12);
 			// new line
@@ -77,14 +85,14 @@ const escapeStringLiteral = (value: string) => (
 );
 
 const parseExpressionList = (lex: Tokenizer) => {
-	const result = [];
+	const result: any[] = [];
 	do result.push(startExpression(lex));
 	while (lex.nextToken(Tokens.COMMA));
 	return result;
 }
 
 const parseArgumentList = (lex: Tokenizer) => {
-	let result = [];
+	let result: any[] = [];
 	if (lex.nextToken(Tokens.LPAREN) && !lex.nextToken(Tokens.RPAREN)) {
 		result = parseExpressionList(lex);
 		if (!lex.nextToken(Tokens.RPAREN)) parserException(lex);
@@ -95,7 +103,7 @@ const parseArgumentList = (lex: Tokenizer) => {
 const parseMacroParameters = (lex: Tokenizer, allowSingle?: boolean) => {
 
 	let paramName;
-	const result = [];
+	const result: any[] = [];
 
 	if (allowSingle && (paramName = lex.nextToken(Tokens.ID))) {
 		result.push(paramName.value, null);
@@ -864,7 +872,7 @@ const ParseTemplate = (template: string, baseURI: string) => {
 	return lex.testToken(Tokenizer.T_EOF) ? Optimizer(template) : parserException(lex);
 }
 
-const Parser = (template: string, baseURI: string) => {
+const Parser = (template: string | any[], baseURI: string) => {
 	if (Utils.isString(template)) {
 		if (TPL_AST_REGEXP.test(template)) try {
 			return JSON.parse(template);

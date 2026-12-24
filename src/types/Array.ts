@@ -11,7 +11,7 @@ const
 const mergeSort = (arr, sorter, ret) => {
 	const length = arr.length;
 	if (length < 2) return ret(arr);
-	const middle = parseInt(length / 2);
+	const middle = Math.floor(length / 2);
 	mergeSort(arr.slice(0, middle), sorter, (left) => {
 		mergeSort(arr.slice(middle, length), sorter, (right) => {
 			merge(left, right, sorter, ret);
@@ -21,7 +21,7 @@ const mergeSort = (arr, sorter, ret) => {
 
 const merge = (left, right, sorter, ret) => {
 	let processCompare;
-	const result = [];
+	const result: any[] = [];
 	Utils.forAsync((iterator) => {
 		if (!left.length || !right.length) {
 			Array.prototype.push.apply(result, left);
@@ -56,7 +56,7 @@ RTTI.$register(ArrayPrototype, 'last', (self) => self.getLast());
 RTTI.$register(ArrayPrototype, 'has', (self, args) => self.has(RTTI.$toString(args[0])));
 
 RTTI.$register(ArrayPrototype, 'toString', (self) => {
-	var value, result = [], values = self.getValues();
+	var value, result: any[] = [], values = self.getValues();
 	while (values.length) {
 		if (value = RTTI.$toString(values.shift())) {
 			result.push(value);
@@ -66,7 +66,7 @@ RTTI.$register(ArrayPrototype, 'toString', (self) => {
 });
 
 RTTI.$register(ArrayPrototype, 'toJSON', (self) => {
-	var index = 0, result = [], isArray = true,
+	var index = 0, result: any[] = [], isArray = true,
 		keys = self.getKeys(), values = self.getValues();
 	for (var c = 0; c < values.length; c++) {
 		result.push(RTTI.$toJSON(values[c]));
@@ -81,7 +81,7 @@ RTTI.$register(ArrayPrototype, 'toJSON', (self) => {
 });
 
 RTTI.$register(ArrayPrototype, 'join', (self, args) => {
-	var result = [], values = self.getValues(), separator = '';
+	var result: any[] = [], values = self.getValues(), separator = '';
 	if (args.length > 0) separator = RTTI.$toString(args[0]);
 	while (values.length) result.push(RTTI.$toString(values.shift()));
 	return result.join(separator);
@@ -89,7 +89,7 @@ RTTI.$register(ArrayPrototype, 'join', (self, args) => {
 
 RTTI.$register(ArrayPrototype, 'chunk', (self, args) => {
 
-	var result = [],
+	var result: any[] = [],
 		size = RTTI.$toInt(args[0], 1),
 		values = self.getValues(),
 		keys = self.isArray() ? [] : self.getKeys();

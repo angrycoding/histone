@@ -11,12 +11,18 @@ const __dirname = Path.dirname(__filename);
 
 const
 	commandLine = Minimist(process.argv.slice(2)),
+	// tests change the runtime, so every test imports its own copy of Histone, this only works
+	// for the bundle: when importing from src, modules like RTTI would be shared between the tests
 	histonePath = (
 		typeof commandLine.histone === 'string' ?
-		Path.resolve(process.cwd(), commandLine.histone) :
-		Path.resolve(__dirname, '../src/Histone')
+			Path.resolve(process.cwd(), commandLine.histone) :
+			Path.resolve(__dirname, '../Histone.js')
 	);
-	
+
+if (!FS.existsSync(histonePath)) {
+	console.error(`${histonePath} not found, run "npm run build" first`);
+	process.exit(1);
+}
 
 var message, exitCode = 0;
 var counter = 0;

@@ -1,9 +1,10 @@
 {
   "name": "histone",
-  "version": "4.0.1",
+  "version": "5.0.0",
   "description": "Histone template engine",
   "files": [
-    "Histone.js"
+    "Histone.js",
+    "Histone.d.ts"
   ],
   "type": "module",
   "main": "Histone.js",
@@ -15,27 +16,26 @@
   "author": "angrycoding <matveev.ruslan@gmail.com>",
   "license": "Apache-2.0",
   "scripts": {
-    "prepublishOnly": "yarn build && npm test",
-    "build": "rm -rf Histone.js && npx tsx build/build.ts --verbose --lang=./i18n/ru.js --lang=./i18n/en.js --defaultLang=en",
-    "test": "cd test && npm install && npx tsx test.js --histone=../Histone.js"
+    "typecheck": "tsc -p .",
+    "build": "tsx build/build.ts --lang=./i18n/ru.js --lang=./i18n/en.js --defaultLang=en",
+    "test": "tsx test/test.js",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/angrycoding/histone.git"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^28.0.6",
-    "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-typescript": "^12.3.0",
-    "@types/fs-extra": "^11.0.4",
     "@types/minimist": "^1.2.5",
     "@types/node": "^25.6.0",
     "colors": "^1.4.0",
-    "fs-extra": "^11.3.1",
     "minimist": "^1.2.8",
     "rollup": "^4.50.0",
     "terser": "^5.44.0",
     "tslib": "^2.8.1",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.2"
-  }
+  },
+  "types": "Histone.d.ts"
 }

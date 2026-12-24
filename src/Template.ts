@@ -15,7 +15,11 @@ const aSorter = (a: any, b: any) => (
 
 
 class Template {
-	constructor(templateAST, baseURI) {
+
+	baseURI: string;
+	templateAST: any;
+
+	constructor(templateAST: any, baseURI: string) {
 		this.baseURI = baseURI;
 		this.templateAST = templateAST;
 	}
@@ -28,10 +32,10 @@ class Template {
 		return this.templateAST;
 	}
 
-	render() {
+	render(...renderArgs: any[]) {
 
-		var ret, type = RTTI_R_HISTONE,
-			args = Array.prototype.slice.call(arguments).sort(aSorter);
+		var ret: any, type: any = RTTI_R_HISTONE,
+			args = renderArgs.sort(aSorter);
 
 
 		if (args[0] instanceof RTTI_R) type = args.shift();

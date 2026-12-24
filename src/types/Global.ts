@@ -58,11 +58,12 @@ RTTI.$register(GlobalPrototype, 'getDayOfWeek', (self, args) => {
 		month = RTTI.$toInt(args[1], 1, 12),
 		day = RTTI.$toInt(args[2], 1, 31);
 	if (year !== undefined && month !== undefined && day !== undefined) {
-		var date = new Date([('0000' + year).slice(-4), ('00' + month).slice(-2), ('00' + day).slice(-2)].join('-'))
-		if (date.getFullYear() === year &&
-			date.getMonth() === month - 1 &&
-			date.getDate() === day) {
-			return (date.getDay() || 7);
+		// everything is in UTC, so the result doesn't depend on the local timezone
+		var date = new Date(0);
+		date.setUTCFullYear(year, month - 1, day);
+		// reject the days that don't exist, for example February 30
+		if (date.getUTCMonth() === month - 1 && date.getUTCDate() === day) {
+			return (date.getUTCDay() || 7);
 		}
 	}
 });
@@ -123,7 +124,7 @@ RTTI.$register(GlobalPrototype, 'getMax', (self, args) => {
 });
 
 RTTI.$register(GlobalPrototype, 'range', (self, args) => {
-	var to, step = 1, result = [],
+	var to, step = 1, result: any[] = [],
 		from = RTTI.$toInt(args[0]);
 	if (from !== undefined) {
 		if (args.length > 1) {

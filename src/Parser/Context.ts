@@ -14,7 +14,13 @@ const isPrimitiveVal = (value: any) => {
 
 class Context {
 
-	constructor(baseURI) {
+	baseURI: string;
+	scopeChain: { [name: string]: any }[];
+	indexChain: number[];
+	macroChain: any[];
+	loopChain: any[][];
+
+	constructor(baseURI: string) {
 		this.baseURI = baseURI;
 		this.scopeChain = [];
 		this.indexChain = [];
@@ -23,7 +29,7 @@ class Context {
 		this.scopeEnter();
 	}
 
-	macroEnter(node) {
+	macroEnter(node: any) {
 		this.macroChain.unshift(node, this.scopeChain.length - 1);
 	};
 
@@ -31,14 +37,14 @@ class Context {
 		this.macroChain.splice(0, 2);
 	};
 
-	loopEnter(label) {
+	loopEnter(label?: any) {
 		var loopChain = this.loopChain;
 		if (!arguments.length) loopChain.unshift([]);
 		else loopChain.unshift([label].concat(loopChain[0]));
 	};
 
-	loopGet(label) {
-		var labels = this.loopChain[0];
+	loopGet(label?: any) {
+		var labels: any = this.loopChain[0];
 		if (!arguments.length) return !!labels.length;
 		labels = labels.indexOf(label);
 		return (labels === -1 ? label : labels);
@@ -53,7 +59,7 @@ class Context {
 		this.scopeChain.unshift({});
 	};
 
-	setVar(name, value) {
+	setVar(name: any, value?: any) {
 
 		if (!Utils.isString(name)) return;
 
@@ -76,7 +82,7 @@ class Context {
 
 	};
 
-	getVar(name) {
+	getVar(name: string) {
 
 		var level, variables, variable,
 			macroChain = this.macroChain,

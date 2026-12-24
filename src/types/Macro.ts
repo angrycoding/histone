@@ -39,7 +39,7 @@ RTTI.$register(MacroPrototype, 'extend', (self, args) => {
 });
 
 RTTI.$register(MacroPrototype, 'call', (self, args, scope, ret) => {
-	var callArgs = [];
+	var callArgs: any[] = [];
 	for (var c = 0; c < args.length; c++) {
 		var arg = args[c];
 		if (arg instanceof HistoneArray)

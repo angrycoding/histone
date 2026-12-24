@@ -19,28 +19,12 @@ import './types/Date';
 import './types/Global';
 
 
-function getBaseURI() {
-	try {
+const getBaseURI = () => (
+	typeof window === 'undefined' || !window.location ?
+		'' : window.location.href
+);
 
-		var prepareStackTrace = Error['prepareStackTrace'];
-		Error['prepareStackTrace'] = function (_, stack) { return stack; };
-		var error = new Error;
-		Error['captureStackTrace'](error, arguments.callee);
-		var stack = error['stack'];
-		Error['prepareStackTrace'] = prepareStackTrace;
-		return stack[1]['getFileName']();
-
-	} catch (exception) {
-
-		return (
-			typeof window === 'undefined' ?
-				'' : window.location.href
-		);
-
-	}
-}
-
-function Histone(template, baseURI) {
+function Histone(template: any, baseURI?: string) {
 	var callerURI = getBaseURI();
 	if (!Utils.isString(baseURI)) baseURI = callerURI;
 	else baseURI = Utils.resolveURI(baseURI, callerURI);

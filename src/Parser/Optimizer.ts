@@ -77,7 +77,7 @@ function removeUnusedVars(node) {
 
 	function getUsedVars(node) {
 
-		var scopeChain = [{}], usedVars = [];
+		var scopeChain = [{}], usedVars: any[] = [];
 
 		function getUsedVars(node) {
 			if (Utils.isArray(node)) switch (node[0]) {
@@ -141,7 +141,7 @@ function removeUnusedVars(node) {
 				case Constants.AST_MACRO: {
 
 
-					var params = [];
+					var params: any[] = [];
 					scopeChain.unshift({});
 
 					for (var c = 4; c < node.length; c += 2) {
@@ -198,7 +198,7 @@ function removeUnusedVars(node) {
 
 function compressNodeLists(node) {
 
-	function canMoveUp(node, pFlag) {
+	function canMoveUp(node, pFlag?) {
 
 		if (Utils.isArray(node)) switch (node[0]) {
 
@@ -309,14 +309,13 @@ function compressNodeLists(node) {
 	return doCompress(node);
 }
 
-var Optimize = function (node) {
+var Optimize = (node: any): any => {
 	cleanupReturnStatements([node], 0);
 	removeUnusedVars(node);
 	return compressNodeLists(node);
 };
 
-Optimize.compressNodeLists = compressNodeLists;
 
 
 
-export default Optimize;
+export default Object.assign(Optimize, { compressNodeLists });
