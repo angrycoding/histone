@@ -105,6 +105,17 @@ export default [
 	`{{return 'aba'->replace(/b/, => [1, 2]) = 'a1 2a'}}`,
 	`{{return 'aba'->replace(/b/, => undefined) = 'aa'}}`,
 
+	// text printed before {{continue}} used to be lost
+	(Histone, ret) => ret(render(Histone, '{{for x in [1, 2]}}{{x}}{{continue}}no{{/for}}') === '12'),
+	(Histone, ret) => ret(render(Histone, '{{for x in [1, 2]}}{{x}}{{break}}no{{/for}}') === '1'),
+	(Histone, ret) => ret(render(Histone, '{{while}}{{self.iteration}}{{if self.iteration = 2}}{{break}}{{/if}}{{continue}}{{/while}}') === '012'),
+	(Histone, ret) => ret(render(Histone, '{{for x in [1, 2] as outer}}{{for y in [1, 2]}}{{if y = 2}}{{continue outer}}{{/if}}{{x}}{{y}} {{/for}}{{/for}}') === '11 21 '),
+
+	// getMethod returned a macro that did nothing
+	`{{return 'string'->getMethod('slice')(1, 3) = 'tri'}}`,
+	`{{return [1, 2]->getMethod('join')('-') = '1-2'}}`,
+	`{{return 'string'->getMethod('length')() = 6}}`,
+
 	// creating a template must not break stack traces of the application
 	(Histone, ret) => {
 		const original = Error.prepareStackTrace;

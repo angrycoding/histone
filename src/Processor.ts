@@ -212,7 +212,7 @@ const processAddition = (node: any, scope: Processor, ret: Ret) => (
 	})
 )
 
-const processCall = (node: any, scope: Processor, ret: Ret) => {
+const processCall = (node: any, scope: Processor, ret: Ret, apply = false) => {
 
 	const values: any[] = [];
 	let resultState = Constants.RTTI_V_CLEAN;
@@ -226,11 +226,11 @@ const processCall = (node: any, scope: Processor, ret: Ret) => {
 			iterator();
 		});
 
-		// if (apply) args = args[0].getValues();
 		else RTTI.$call(
 			values.pop(),
 			node[1],
-			values,
+			// the only argument of AST_APPLY is an array of arguments
+			apply ? values[0].getValues() : values,
 			(value, state) => ret(value, resultState | state),
 			scope
 		);
@@ -375,6 +375,7 @@ const processWhile = (node: any, scope: Processor, retn: Ret, retf: Ret) => {
 				}
 
 				else if (value.toContinue) {
+					result = value.result;
 					iterator();
 				}
 
@@ -431,6 +432,7 @@ const processFor = (node: any, scope: Processor, retn: Ret, retf: Ret) => (
 						}
 
 						else if (value.toContinue) {
+							result = value.result;
 							next();
 						}
 
@@ -478,7 +480,7 @@ const processNode = (node: any, scope: Processor, retn: Ret, retf?: Ret) => {
 		case Constants.AST_ADD: processAddition(node, scope, retn); break;
 
 		case Constants.AST_CALL:
-		case Constants.AST_APPLY: processCall(node, scope, retn); break;
+		case Constants.AST_APPLY: processCall(node, scope, retn, node[0] === Constants.AST_APPLY); break;
 
 		case Constants.AST_TERNARY: processTernary(node, scope, retn); break;
 		case Constants.AST_MACRO: processMacro(node, scope, retn); break;

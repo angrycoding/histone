@@ -22,8 +22,8 @@ RTTI.$register(BasePrototype, 'hasMethod', (self, args) => {
 RTTI.$register(BasePrototype, 'getMethod', (self, args, scope) => {
 	var member = args[0];
 	if (isValidMemberName(member) && RTTI.$hasMember(self, member)) {
-		return new HistoneMacro([], [Constants.AST_APPLY, self, member, [
-			Constants.AST_CALL, [Constants.AST_REF, 0, 0], Constants.RTTI_M_GET, 'arguments'
-		]], scope);
+		return new HistoneMacro([], [Constants.AST_APPLY, member, [
+			Constants.AST_CALL, Constants.RTTI_M_GET, 'arguments', [Constants.AST_REF, 0, 0]
+		], self], scope);
 	}
 });
