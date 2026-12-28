@@ -31,9 +31,9 @@ Every example in this table is checked by the tests: the result is what `->toJSO
 | [toFloor](Number-toFloor.md) | Rounds down | `5.7->toFloor` | `5` |
 | [toCeil](Number-toCeil.md) | Rounds up | `5.2->toCeil` | `6` |
 | [toRound](Number-toRound.md) | Rounds to the nearest integer | `5.5->toRound` | `6` |
-| [toFixed](Number-toFixed.md) | Rounds to the given number of digits after the decimal point | `3.14159->toFixed(2)` | `3.14` |
+| [toFixed](Number-toFixed.md) | Rounds to the given number of digits after the decimal point, doesn't add zeros | `3.14159->toFixed(2)` | `3.14` |
 | [toChar](Number-toChar.md) | Character with the given code | `65->toChar` | `"A"` |
-| toDate | Date from the number of milliseconds since January 1, 1970, takes optional offset | `0->toDate->isDate` | `true` |
+| [toDate](Date.md#convert-to-date) | Date from the number of milliseconds since January 1, 1970, takes optional offset | `0->toDate->isDate` | `true` |
 
 ## String
 
@@ -60,7 +60,7 @@ Every example in this table is checked by the tests: the result is what `->toJSO
 | padEnd | Pads from the end up to the given length | `'5'->padEnd(3, '0')` | `"500"` |
 | reverse | Reverses the string | `'abc'->reverse` | `"cba"` |
 | charCodeAt | Code of the character | `'abc'->charCodeAt(0)` | `97` |
-| toDate | Parses the date, format consists of Y, M, D, h, m and s | `'24.12.2026'->toDate('D.M.Y')->toString('YYYY-MM-DD')` | `"2026-12-24"` |
+| [toDate](Date.md#convert-to-date) | Parses the date, format consists of Y, M, D, h, m and s | `'24.12.2026'->toDate('D.M.Y')->toString('YYYY-MM-DD')` | `"2026-12-24"` |
 | eval | Renders the string as a template, argument is the value of this | `'{{this.a * 2}}'->eval([a: 5])` | `"10"` |
 
 ## RegExp
@@ -94,14 +94,14 @@ Every example in this table is checked by the tests: the result is what `->toJSO
 | reverse | Reverses the order | `[1, 2, 3]->reverse` | `[3,2,1]` |
 | flip | Swaps keys and values | `['a', 'b']->flip` | `{"a":"0","b":"1"}` |
 | shuffle | Random order | `[1, 2, 3]->shuffle->length` | `3` |
-| toDate | Date from the array with year, month, day, hour, minute and second, takes optional offset | `[year: 2026, month: 12, day: 24]->toDate('+1M')->toString('YYYY-MM-DD')` | `"2027-01-24"` |
+| [toDate](Date.md#convert-to-date) | Date from the array with year, month, day, hour, minute and second, takes optional offset | `[year: 2026, month: 12, day: 24]->toDate('+1M')->toString('YYYY-MM-DD')` | `"2027-01-24"` |
 
 ## Date
 
 | Method | Description | Example | Result |
 |---|---|---|---|
-| toString | Formats the date: D, DD - day, W, WW - day of week, M, MM, MMM, MMMM - month, YYYY - year, h, hh - 12 hours, hhh, hhhh - 24 hours, m, mm - minutes, s, ss - seconds, A, a - AM / PM | `[year: 2026, month: 12, day: 24]->toDate->toString('WW, D MMMM YYYY')` | `"Thursday, 24 December 2026"` |
-| set | Returns a copy with the part of the date replaced | `[year: 2026, month: 12, day: 24]->toDate->set(1, 'day')->toString('DD.MM.YYYY')` | `"01.12.2026"` |
+| [toString](Date.md#format) | Formats the date: D, DD - day, W, WW - day of week, M, MM, MMM, MMMM - month, YYYY - year, h, hh - 12 hours, hhh, hhhh - 24 hours, m, mm - minutes, s, ss - seconds, A, a - AM / PM | `[year: 2026, month: 12, day: 24]->toDate->toString('WW, D MMMM YYYY')` | `"Thursday, 24 December 2026"` |
+| [set](Date.md#replace-a-part) | Returns a copy with the part of the date replaced | `[year: 2026, month: 12, day: 24]->toDate->set(1, 'day')->toString('DD.MM.YYYY')` | `"01.12.2026"` |
 | isLeapYear | Checks if the year is leap | `[year: 2026, month: 12, day: 24]->toDate->isLeapYear` | `false` |
 | toNumber | Number of milliseconds since January 1, 1970 | `0->toDate->toNumber` | `0` |
 
@@ -122,7 +122,7 @@ Every example in this table is checked by the tests: the result is what `->toJSO
 | [range](global-range.md) | Array of numbers | `range(1, 3)` | `[1,2,3]` |
 | getRand, getSafeRand | Random integer between two numbers | `getRand(5, 5)` | `5` |
 | [getUniqueId](global-getUniqueId.md), getSafeUniqueId | Random identifier | `getUniqueId->length` | `36` |
-| getDate | Current date with optional offset: +1D, -2M, ^Y (start of the year), $M (end of the month) and so on | `getDate('+1D')->isDate` | `true` |
+| [getDate](Date.md#current-date) | Current date with optional [offset](Date.md#offset): +1D, -2M, ^Y (start of the year), $M (end of the month) and so on | `getDate('+1D')->isDate` | `true` |
 | [getDaysInMonth](global-getDaysInMonth.md) | Number of days in the month | `getDaysInMonth(2024, 2)` | `29` |
 | [getDayOfWeek](global-getDayOfWeek.md) | Day of week from 1 (Monday) to 7 | `getDayOfWeek(2026, 12, 24)` | `4` |
 | [getMonthNameShort](global-getMonthNameShort.md) | Short name of the month | `getMonthNameShort(12)` | `"Dec"` |

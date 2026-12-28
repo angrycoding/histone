@@ -2,6 +2,8 @@
 
 Reference of the [Histone](../README.md) template engine for JavaScript and TypeScript: template language, built-in methods and JavaScript API.
 
+Try the examples in the [playground](https://angrycoding.github.io/histone/), it has several demos to start with.
+
 ## Template language
 
 ### Data types
@@ -15,6 +17,7 @@ Reference of the [Histone](../README.md) template engine for JavaScript and Type
 - [RegExp](language/RegExp.md)
 - [Array](language/Array.md)
 - [Macro](language/Macro.md)
+- [Date](language/Date.md)
 
 ### Statements
 

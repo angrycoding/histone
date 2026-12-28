@@ -22,5 +22,5 @@ Built-in Histone data types:
 - [RegExp](RegExp.md)
 - [Array](Array.md)
 - [Macro](Macro.md)
-- [Date](../api/Histone.Date.md)
+- [Date](Date.md)
 - [Global](../api/Histone.Global.md)

@@ -81,6 +81,8 @@ console.info(await Histone.require('template.tpl'));
 console.info(await Histone.require('template.tpl'));
 ```
 
+Another state, `Histone.V_NORET`, is used by the engine itself, don't return it from your methods.
+
 ### Using Histone.M_GET to specify property getter
 
 ```javascript
