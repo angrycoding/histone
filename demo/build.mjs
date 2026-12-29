@@ -4,7 +4,7 @@ import HTTP from 'node:http';
 import Path from 'node:path';
 
 const ROOT = Path.resolve(import.meta.dirname), DIST = Path.join(ROOT, 'dist');
-const FILES = ['index.html', 'frame.html', 'style.css', 'main.js', 'worker.js', 'data.js', 'demos.js', 'highlight.js', 'demos'];
+const FILES = ['index.html', 'frame.html', 'style.css', 'main.js', 'worker.js', 'data.js', 'demos.js', 'highlight.js', 'demos', 'llms.txt'];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' };
 
 FS.rmSync(DIST, { recursive: true, force: true });

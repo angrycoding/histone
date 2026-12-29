@@ -71,7 +71,7 @@ const getMember = (value, member, bool?: boolean) => {
 
 	for (; ;) {
 		members = registry.get(type);
-		if (members.hasOwnProperty(member))
+		if (Object.hasOwn(members, member))
 			return (bool ? true : members[member]);
 		if (type === HistoneBase.prototype)
 			return (bool ? false : [Constants.RTTI_V_CLEAN]);
@@ -149,7 +149,7 @@ const register = (type, methodName: string, value, state?, needJSArgs?) => {
 const unregister = (type, methodName) => {
 	if (!registry.has(type)) return false;
 	var members = registry.get(type);
-	if (!members.hasOwnProperty(methodName = String(methodName))) return false;
+	if (!Object.hasOwn(members, methodName = String(methodName))) return false;
 	delete members[methodName];
 	if (!Object.keys(members).length) registry.delete(type);
 	return true;
@@ -178,7 +178,7 @@ const toHistone = (value) => {
 
 
 	else for (key in value) {
-		if (!value.hasOwnProperty(key)) continue;
+		if (!Object.hasOwn(value, key)) continue;
 		result.set(toHistone(value[key]), key);
 	}
 	return result;

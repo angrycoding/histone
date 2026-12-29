@@ -1,0 +1,38 @@
+# Histone
+
+> Async template engine for JavaScript and TypeScript, npm package "histone". Renders HTML, e-mails, configs or any other text in Node.js 20+ and browsers. Methods can return promises, and there is no "await" in the template. No dependencies.
+
+Things that are different from other template engines:
+
+- Methods are called with `->`: `{{this.name->toUpperCase}}`, dot only reads a key.
+- `=` compares, there is no `==`. Arrays and objects are written as `[1, 2]` and `[key: 'value']`.
+- Data is available as `this`: `{{this.name}}`.
+- Output is not escaped, use `->htmlentities` for HTML.
+- `render` returns a promise since version 6, there are no callbacks.
+- Unknown keys and methods print nothing instead of an error, so always check the output.
+
+## Start here
+
+- [Guide for AI agents](https://raw.githubusercontent.com/angrycoding/histone/master/skills/histone/SKILL.md): syntax, minimal example, typical mistakes, list of methods
+- [README](https://raw.githubusercontent.com/angrycoding/histone/master/README.md): installation, usage from JavaScript, FAQ, upgrading from versions 4 and 5
+- [Playground](https://angrycoding.github.io/histone/): edit a template and see the result
+
+## Template language
+
+- [Built-in methods](https://raw.githubusercontent.com/angrycoding/histone/master/docs/language/Built-in-methods.md): the complete list with examples and results
+- [Loops](https://raw.githubusercontent.com/angrycoding/histone/master/docs/language/Loop-statement.md)
+- [Macros](https://raw.githubusercontent.com/angrycoding/histone/master/docs/language/Macro-statement.md)
+- [Variables](https://raw.githubusercontent.com/angrycoding/histone/master/docs/language/Variable-statement.md)
+- [Dates](https://raw.githubusercontent.com/angrycoding/histone/master/docs/language/Date.md): formats, offsets, parsing
+
+## JavaScript API
+
+- [Template.render](https://raw.githubusercontent.com/angrycoding/histone/master/docs/api/Template.render.md)
+- [Histone.register](https://raw.githubusercontent.com/angrycoding/histone/master/docs/api/Histone.register.md): add your own methods
+- [Histone.setResourceLoader](https://raw.githubusercontent.com/angrycoding/histone/master/docs/api/Histone.setResourceLoader.md): where loadText, loadJSON and require take the files from
+- [TypeScript declarations](https://raw.githubusercontent.com/angrycoding/histone/master/Histone.d.ts)
+
+## Optional
+
+- [All documentation](https://raw.githubusercontent.com/angrycoding/histone/master/docs/README.md)
+- [Templates of the demos](https://github.com/angrycoding/histone/tree/master/demo/demos): calendar, Game of Life, chart, order e-mail, weather

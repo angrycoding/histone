@@ -8,7 +8,7 @@ let language = Constants.LANGUAGE;
 const i18n = (stringId: number, stringIndex: number = 0, stringForm: number = 0) => {
 	if (language) {
 		var result = languages[language];
-		if (result && result.hasOwnProperty(stringId)) {
+		if (result && Object.hasOwn(result, stringId)) {
 			result = result[stringId];
 			if (Utils.isString(result)) return result;
 			if (Utils.isArray(result) && Utils.isInteger(stringIndex) &&
@@ -29,7 +29,7 @@ const i18n = (stringId: number, stringIndex: number = 0, stringForm: number = 0)
 i18n.$setLanguage = (lang) => {
 	if (Constants.LANGUAGE) {
 		if (Utils.isString(lang) &&
-			languages.hasOwnProperty(lang)) {
+			Object.hasOwn(languages, lang)) {
 			language = lang;
 		}
 	}

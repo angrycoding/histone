@@ -300,7 +300,7 @@ const arrayExpression = (lex: Tokenizer) => {
 			if (result[0] === Constants.AST_ARRAY) parserException(lex, E_MIXED_ARRAY_MAP);
 			result[0] = Constants.AST_OBJECT;
 
-			if (values.hasOwnProperty(key)) {
+			if (Object.hasOwn(values, key)) {
 				result.splice(values[key], 2);
 				delete values[key];
 			}

@@ -143,6 +143,17 @@ export default [
 	async (Histone) => {
 		Histone.register(Histone.Global.prototype, 'last', (self, args) => args.length + ':' + args[1]);
 		return await Histone.invoke(Histone.global, 'last', undefined, 'x') === '2:x';
-	}
+	},
+
+	// objects without prototype (from Express, node:querystring) used to throw an error
+	async (Histone) => {
+		const data = Object.assign(Object.create(null), { a: 1, b: Object.assign(Object.create(null), { c: 2 }) });
+		return await Histone('{{this.a}}{{this.b.c}}').render(data, Histone.R_STRING) === '12';
+	},
+
+	// same with the names from Object.prototype
+	async (Histone) => await Histone('{{this.hasOwnProperty}}{{this.a}}').render({ hasOwnProperty: 1, a: 2 }, Histone.R_STRING) === '12',
+	async (Histone) => await Histone('{{var hasOwnProperty = 1}}{{var a = 2}}{{hasOwnProperty}}{{a}}').render(Histone.R_STRING) === '12',
+	async (Histone) => await Histone('{{[hasOwnProperty: 1, a: 2]->toJSON}}').render(Histone.R_STRING) === '{"hasOwnProperty":1,"a":2}'
 
 ];

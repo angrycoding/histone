@@ -70,7 +70,7 @@ class Context {
 			return;
 		}
 
-		if (!variables.hasOwnProperty(name) || variables[name].constant || variables[name].primitive) {
+		if (!Object.hasOwn(variables, name) || variables[name].constant || variables[name].primitive) {
 			variables[name] = {
 				constant: false,
 				macro: this.macroChain[0],
@@ -91,7 +91,7 @@ class Context {
 
 		for (level = 0; level < scopeChainLen; level++) {
 			variables = scopeChain[level];
-			if (variables.hasOwnProperty(name)) {
+			if (Object.hasOwn(variables, name)) {
 
 				variable = variables[name];
 

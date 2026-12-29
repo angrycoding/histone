@@ -2,7 +2,7 @@
 
 Used as internal Histone data type, representing macros. Used to add / modify virtual methods for Histone macros, and to call macros from JavaScript.
 
-There is no need to create instances yourself: macros come from the templates, and JavaScript functions passed to the template are converted automatically. Constructor is only useful with `instanceof`.
+There is no need to create instances yourself: macros come from the templates. JavaScript functions are not converted into macros, use [Histone.register](Histone.register.md) to call them from the template. Constructor is only useful with `instanceof`.
 
 ### Methods
 

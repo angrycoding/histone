@@ -1,10 +1,11 @@
 {
   "name": "histone",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "description": "Async template engine for JavaScript and TypeScript. Works in Node.js and browsers: promises, macros, custom methods, templates precompiled to JSON, no dependencies.",
   "files": [
     "Histone.js",
-    "Histone.d.ts"
+    "Histone.d.ts",
+    "skills"
   ],
   "type": "module",
   "main": "Histone.js",

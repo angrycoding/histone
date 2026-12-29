@@ -11,7 +11,7 @@
 - **Precompiled templates.** Convert templates to JSON at build time and skip the parser in production.
 - **Small.** One ES module without dependencies, TypeScript declarations are included.
 
-[Playground](https://angrycoding.github.io/histone/) · [Documentation](docs/README.md) · [Built-in methods](docs/language/Built-in-methods.md) · [JavaScript API](docs/README.md#javascript-api) · [Support the project](#support-the-project)
+[Playground](https://angrycoding.github.io/histone/) · [Documentation](docs/README.md) · [Built-in methods](docs/language/Built-in-methods.md) · [JavaScript API](docs/README.md#javascript-api) · [FAQ](#faq) · [Support the project](#support-the-project)
 
 ### Installation
 
@@ -40,6 +40,90 @@ Syntax highlighting for VS Code is in [editors/vscode](editors/vscode).
 * **Strings are compared by length** when you use `<`, `>`, `<=` and `>=`: `'b' < 'aa'` is true. Operators `=` and `!=` compare the contents.
 * **Syntax errors are thrown** by `Histone(template)` as `Error` with `name` equal to `HistoneSyntaxError`, and with `baseURI` and `lineNumber` properties.
 * **Default language is English**, use `Histone.setLanguage('ru')` to switch to Russian.
+
+### FAQ
+
+#### How do I load JSON or a file inside a template?
+
+Set the loader once, then call `loadJSON`, `loadText` or `require`. The template waits for the result:
+
+```javascript
+import FS from 'node:fs/promises';
+import Histone from 'histone';
+
+Histone.setResourceLoader((uri) => FS.readFile(uri, 'utf8'));
+console.info(await Histone('{{loadJSON("package.json").name}}').render());
+```
+
+In a browser use `fetch`: `Histone.setResourceLoader(async (uri) => (await fetch(uri)).text())`. There is no default loader, without it these methods return undefined.
+
+#### How do I call my own async function from a template?
+
+Register it as a method, promises are awaited:
+
+```javascript
+Histone.register(Histone.Global.prototype, 'getUser', async (self, [id]) => ({ id, name: 'Ann' }));
+console.info(await Histone('{{getUser(5).name}}').render()); // Ann
+```
+
+Functions and promises passed inside of the data are not called or awaited.
+
+#### How do I use Histone with Express?
+
+```javascript
+import FS from 'node:fs/promises';
+import Path from 'node:path';
+import Express from 'express';
+import Histone from 'histone';
+
+const app = Express();
+
+Histone.setResourceLoader((uri) => FS.readFile(uri, 'utf8'));
+
+app.engine('tpl', (path, data, done) => {
+    Histone.require(path, data, Histone.R_STRING).then(html => done(null, html), done);
+});
+app.set('view engine', 'tpl');
+app.set('views', Path.resolve('views'));
+
+// renders views/index.tpl
+app.get('/', (request, response) => response.render('index', { name: 'Ann' }));
+
+app.listen(3000);
+```
+
+#### How do I precompile templates?
+
+Save the parsed template as JSON at build time, and pass it to `Histone` instead of the source:
+
+```javascript
+const json = JSON.stringify(Histone('Hello, {{this.name}}!').getAST());
+console.info(await Histone(JSON.parse(json)).render({ name: 'Ann' })); // Hello, Ann!
+```
+
+#### Why does the template print nothing?
+
+Unknown keys and methods give undefined, which is printed as an empty string. Most often it's a dot instead of `->`: write `{{this.items->length}}`, not `{{this.items.length}}`. Data is only available through `this`: `{{this.name}}`, not `{{name}}`.
+
+#### How is it different from Handlebars, Nunjucks, Eta and LiquidJS?
+
+| | Histone | Handlebars | Nunjucks | Eta | LiquidJS |
+|---|---|---|---|---|---|
+| Waits for promises | yes | no | only in async filters and tags | with `await` | yes |
+| Escapes HTML by default | **no** | yes | yes | yes | no |
+| Language | its own, with macros and closures | minimal | close to Jinja2 | JavaScript | Liquid |
+| Result | text or data | text | text | text | text |
+
+#### When should I choose something else?
+
+- **Interactive user interface:** use a framework like React or Vue.
+- **Templates written by people you don't trust:** templates are not isolated, they can load resources and run forever.
+- **You need automatic HTML escaping,** and it's not acceptable to write `->htmlentities` by hand.
+- **You need a big community** with ready plugins and answers.
+
+#### Can AI agents write Histone templates?
+
+Yes, but give them the guide: the language looks familiar and works differently. It's in [skills/histone/SKILL.md](skills/histone/SKILL.md), short overview with links is in [llms.txt](https://angrycoding.github.io/histone/llms.txt).
 
 ### Upgrading from version 5
 

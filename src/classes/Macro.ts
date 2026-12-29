@@ -54,7 +54,7 @@ class HistoneMacro {
 
 		if (Utils.isObject(mergeSelf)) {
 			for (var key in mergeSelf) {
-				if (mergeSelf.hasOwnProperty(key)) {
+				if (Object.hasOwn(mergeSelf, key)) {
 					selfObj[key] = mergeSelf[key];
 				}
 			}
